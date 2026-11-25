@@ -6,7 +6,7 @@ If a [contract](../glossary.md#contract) requires a secret to be disclosed in or
 
 For example, the [`reveal_collision.simf`](https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/reveal_collision.simf) example pays out to anyone who supplies two different values with the same SHA-256 hash. It doesn't check any signature or constrain any [output](../glossary.md#output), so whoever first sees a valid collision in the mempool can claim the reward.
 
-Requiring a signature with `jet::sig_all_hash` binds the witness to one transaction's [inputs](../glossary.md#input) and outputs, so a copied witness is only valid in the original transaction. A reward meant for whoever finds a secret can't use that defense directly, because the finder's key isn't known in advance; it needs a scheme in which the finder first commits to the secret and a destination in one transaction, and reveals the secret in a later one.
+Requiring a signature over `jet::sig_all_hash()`, checked with `jet::bip_0340_verify`, binds the witness to one transaction's [inputs](../glossary.md#input) and outputs, so a copied witness is only valid in the original transaction. A reward meant for whoever finds a secret can't use that defense directly, because the finder's key isn't known in advance. Instead, the finder fixes a destination in an earlier transaction, before revealing the secret, as described in [A destination recorded by an earlier transaction](destinations.md#a-destination-recorded-by-an-earlier-transaction).
 
 ## Comparison and arithmetic jets
 
@@ -56,7 +56,7 @@ Many contracts avoid these failures with a refund path behind a [timelock](../gl
 
 ### Payments a contract doesn't expect
 
-A contract can constrain the transactions that spend it, but not the transactions that pay it. Anyone can pay a [covenant](../glossary.md#covenant)'s [address](../glossary.md#address). On Liquid, the payment can be in any asset, and it can be [confidential](../glossary.md#confidential).
+A contract can constrain the transactions that spend it, but not the transactions that pay it. Anyone can pay a [covenant](../glossary.md#covenant)'s [address](../glossary.md#address). On [Liquid](../glossary.md#liquid), the payment can be in any asset, and it can be [confidential](../glossary.md#confidential).
 
 A [program](../glossary.md#program) that calls `unwrap_right` on the asset or amount from `jet::current_amount`, or on the result of `jet::current_asset`, fails on a confidential [UTXO](../glossary.md#utxo), so that path can't spend it. If every spending path does so, a confidential payment to the contract's address can never be spent. Similarly, if every path requires the contract's input to hold a particular asset, a payment in any other asset is stuck. A contract that has to read explicit amounts can include a path that doesn't, for example a key-authorized path that sends a UTXO's whole value to a fixed destination.
 
