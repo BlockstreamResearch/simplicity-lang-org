@@ -42,7 +42,7 @@ fn checked_total(a: u64, b: u64) -> u64 {
 
 A loop that sums amounts across inputs needs this check at every addition.
 
-A helper's name doesn't guarantee its behavior. Projects that copy helpers such as `safe_add_64` between contracts can end up with copies that differ, for example one that checks the carry and one that discards it and lets an overflowing sum through, while every call site reads the same. Read each definition, or use a single shared one, such as `checked_add_64` in the [standard library](stdlib.md).
+A helper's name doesn't guarantee its behavior. Projects that copy helpers such as `safe_add_64` between contracts can end up with copies that differ, for example one that checks the carry and one that discards it and lets an overflowing sum through, while every call site reads the same. Read each definition, or use a single shared one from the [standard library](stdlib.md), such as `add_64`, which fails if the sum overflows, or `checked_add_64`, which returns `None`.
 
 ## Assets stuck in a contract
 
