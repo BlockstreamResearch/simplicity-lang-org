@@ -48,7 +48,7 @@ floor(a/n) + floor(b/n)  !=  floor((a+b)/n)      whenever the remainders sum to 
 
 "Apply a rounded delta to the old value" and "recompute from the new state variable" are therefore different functions, even though they describe the same intent. A covenant that writes state the first way and verifies it the second way accepts its own updates for a while, and then rejects every spend.
 
-Consider a loan covenant that releases collateral in proportion to the debt repaid. It stores the remaining debt in a state slot, and on each spend it re-derives how much collateral should still be held. The example uses `mul_div_64`, `safe_add_64` and `safe_sub_64` from the [standard library](stdlib.md), and the input helpers from the [lending contract](https://github.com/BlockstreamResearch/simplicity-lending)'s `helper.simf`:
+Consider a loan covenant that releases collateral in proportion to the debt repaid. It stores the remaining debt in a state slot, and on each spend it re-derives how much collateral should still be held. The example uses `mul_div_64`, `add_64` and `sub_64` from the [standard library](stdlib.md), and the input helpers from the [lending contract](https://github.com/BlockstreamResearch/simplicity-lending)'s `helper.simf`:
 
 ```simplicityhl
 // Verifier: the invariant this covenant maintains.
@@ -58,11 +58,11 @@ fn collateral_for(repaid: u64) -> u64 {
 
 fn validate_collateral_input(input_index: u32, current_debt: u64) -> u64 {
     let (asset, held): (u256, u64) = get_input_explicit_asset_and_amount(input_index);
-    let repaid: u64 = safe_sub_64(TOTAL_DEBT, current_debt);
+    let repaid: u64 = sub_64(TOTAL_DEBT, current_debt);
 
     check_assets_eq(asset, COLLATERAL_ASSET_ID);
     // held + already-released == the original collateral
-    check_asset_amounts_eq(safe_add_64(held, collateral_for(repaid)), COLLATERAL);
+    check_asset_amounts_eq(add_64(held, collateral_for(repaid)), COLLATERAL);
 
     held
 }
@@ -73,7 +73,7 @@ A common way to write the producer is to round the increment:
 ```simplicityhl
 // Incorrect: rounds the delta, so the result drifts away from the invariant above.
 let to_release: u64 = collateral_for(amount_repaid);
-let new_held: u64 = safe_sub_64(held, to_release);
+let new_held: u64 = sub_64(held, to_release);
 ```
 
 Each spend loses up to one unit of agreement with `validate_collateral_input`. After enough spends the stored collateral is one unit higher than the invariant allows, so the next spend's own input check fails. If every spending path runs this input check, as in the lending contract, every path fails with it, including the paths that exist to recover the funds. The collateral is permanently unspendable.
@@ -82,11 +82,11 @@ The producer must instead be derived from the new state:
 
 ```simplicityhl
 // Correct: a difference of two absolute values, both computed by the verifier's own function.
-let repaid_after: u64 = safe_add_64(repaid_before, amount_repaid);
+let repaid_after: u64 = add_64(repaid_before, amount_repaid);
 let released_before: u64 = collateral_for(repaid_before);
 let released_after:  u64 = collateral_for(repaid_after);
-let to_release: u64 = safe_sub_64(released_after, released_before);
-let new_held: u64 = safe_sub_64(held, to_release);
+let to_release: u64 = sub_64(released_after, released_before);
+let new_held: u64 = sub_64(held, to_release);
 ```
 
 Now `new_held + collateral_for(repaid_after) == COLLATERAL` holds by construction, for every schedule of repayments, because both sides are built from the same `collateral_for`. In the correct version the per-spend release amount varies (27, 27, 27, 28, 27, and so on), where the incorrect version releases the same amount every time.
