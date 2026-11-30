@@ -35,7 +35,7 @@ flowchart TD
     spec -->|defines| jets[Jet specifications]
     jets -->|implemented by| cjets[Jet implementations, written in C]
     bm -->|implemented by| ceval[Decoder, type checker, and evaluator, written in C]
-    cevel -->|used by| node[Node validating a transaction]
+    ceval -->|used by| node[Node validating a transaction]
     cjets -->|used by| node
 ```
 
