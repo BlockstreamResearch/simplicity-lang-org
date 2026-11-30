@@ -45,17 +45,17 @@ The formal semantics define what every Simplicity program means as a mathematica
 
 :material-check-circle: done &nbsp; :material-circle-half-full: partly done &nbsp; :material-circle-outline: not started
 
-The table follows the layers above. Its order doesn't indicate priority.
+The table follows the layers above.
 
 | | Goal | Notes |
 | --- | --- | --- |
 | :material-check-circle: | Formal semantics of Simplicity and the Bit Machine | Defined in Rocq |
 | :material-circle-half-full: | Translation to the Bit Machine preserves meaning and stays within the memory bound | Proved for core Simplicity and a straightforward translation. The full language and the optimized translation that nodes use aren't covered yet. |
 | :material-circle-half-full: | Simplicity expressions for jets match their mathematical definitions | Done for SHA-256 block compression and the integer arithmetic building blocks |
-| :material-circle-outline: | Rocq models of the transaction data that Liquid and the Simplicity Signet provide | |
-| :material-circle-half-full: | Jet implementations, written in C, match their specifications | Every jet has been checked on a separate branch, and all but one match, under the [conditions below](#conditions-on-the-jet-proofs). Rocq checks the proofs, but they haven't been reviewed or merged yet. |
-| :material-circle-outline: | Evaluator, written in C | |
-| :material-circle-outline: | Decoder and type checker, written in C | |
+| :material-circle-half-full: | Rocq models of the transaction data that Elements and the Simplicity Signet provide | Bitcoin version complete; Elements version on a separate branch |
+| :material-circle-half-full: | Jet implementations, written in C, match their specifications | Every jet has been checked on a separate branch, and all but one match, under the [conditions below](#conditions-on-the-jet-proofs). Rocq accepts the proofs, but they haven't been reviewed or merged yet. |
+| :material-circle-outline: | Evaluator, written in C, matches the Bit Machine specification | |
+| :material-circle-outline: | Decoder and type checker, written in C, matches the Bit Machine specification | |
 | :material-circle-outline: | How nodes check a [Taproot](../glossary.md#taproot) spend that contains a Simplicity program, including the cost limit | |
 | :material-circle-outline: | The [rust-simplicity](https://github.com/BlockstreamResearch/rust-simplicity) library, which SimplicityHL tools use to encode programs and compute their [CMRs](../glossary.md#cmr) | Tested against the Simplicity library with fuzzing |
 | :material-circle-outline: | Formal specification of SimplicityHL, and a proof that the compiler is correct | |
