@@ -227,6 +227,7 @@ nav:
       - Codespace (run examples online): https://github.com/codespaces/new/blockstream/simplicity-codespace
       - Roadmap:
           - Roadmap Overview: resources/roadmap.md
+          - Formal Verification Roadmap: documentation/formal-verification
           - Ecosystem/Wallet Connect Roadmap: documentation/road-to-ecosystem.md
       - Projects: resources/projects.md
       - Whitepaper: https://blockstream.com/simplicity.pdf
