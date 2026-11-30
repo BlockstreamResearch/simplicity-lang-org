@@ -15,15 +15,15 @@ Simplicity was designed together with its formal semantics, with the goal that [
 
 * The core language has nine [combinators](../glossary.md#combinator), and the formal definition of what every core program computes is about a dozen lines long. A proof about all programs can proceed by considering each combinator in turn.
 * Every Simplicity expression denotes a function from one finite type to another. The language isn't [Turing complete](../glossary.md#turing-complete) and has no loops or recursion, so every program terminates, and proofs don't have to deal with programs that run forever.
-* Programs don't have any mutable state. Their only effects are reading the transaction and failing, and the semantics handle those in separate layers, so most of a program can be reasoned about as a pure mathematical function.
+* Programs don't have any mutable state. Their [only effects are reading the transaction and failing](https://delvingbitcoin.org/t/delving-simplicity-part-two-side-effects/2091), and the semantics handle those in separate layers, so most of a program can be reasoned about as a pure mathematical function.
 * Static analysis computes upper bounds on a program's memory use and cost from the program alone, before it runs. These bounds are statements about the program that can themselves be proved, and a memory bound has already been proved for core Simplicity.
 * Each jet is specified by a Simplicity expression, so a program that uses jets has the same meaning as the same program written out in combinators. Proofs about the specification apply to the jet, to the extent that the jet's implementation matches its specification (see [Progress](#progress)).
 
 ## Tools
 
-The proofs are written in the [Rocq proof assistant](https://rocq-prover.org/) (formerly Coq). Rocq checks every step of a proof mechanically, so a completed proof doesn't depend on a reviewer following the argument. A proof is only as useful as the statement it proves, though, so the specifications themselves still need human review. A proof also doesn't account for behavior that its specification leaves out, such as hardware faults that change the contents of memory.
+The proofs are written in the [Rocq proof assistant](https://rocq-prover.org/) (formerly Coq). Rocq checks every step of a proof mechanically, so a completed proof doesn't depend on a reviewer understanding the argument. A proof is only as useful as the statement it proves, though, so the specifications themselves still need human review. A proof also doesn't account for behavior that its specification leaves out, such as hardware faults or compiler bugs.
 
-Nodes run Simplicity programs using the Simplicity library, which is written in the C programming language. Proofs about code written in C use the [Verified Software Toolchain](https://vst.cs.princeton.edu/) (VST), which proves properties of C programs using the precise definition of the C language from the [CompCert](https://compcert.org/) verified compiler. Nodes are built with ordinary compilers such as GCC and Clang, so these proofs assume that those compilers translate the code correctly.
+Nodes run Simplicity programs using the Simplicity library, which is written in the C programming language. Proofs about code written in C use the [Verified Software Toolchain](https://vst.cs.princeton.edu/) (VST), which proves properties of C programs using the precise definition of the C language from the [CompCert](https://compcert.org/) verified compiler. Actual nodes are built with ordinary compilers such as GCC and Clang, so these proofs must assume that those compilers translate the code correctly.
 
 ## Layers of verification
 
@@ -31,13 +31,12 @@ A Simplicity program passes through several layers between the code a developer 
 
 ```mermaid
 flowchart TD
-    spec[Formal semantics of Simplicity] -->|translated to| bm[Bit Machine]
+    spec[Formal semantics of Simplicity] -->|formally describe| bm[Bit Machine]
     spec -->|defines| jets[Jet specifications]
     jets -->|implemented by| cjets[Jet implementations, written in C]
-    bm -->|implemented by| ceval[Evaluator, written in C]
-    dec[Decoder and type checker, written in C] -->|used by| node[Node validating a transaction]
+    bm -->|implemented by| ceval[Decoder, type checker, and evaluator, written in C]
+    cevel -->|used by| node[Node validating a transaction]
     cjets -->|used by| node
-    ceval -->|used by| node
 ```
 
 The formal semantics define what every Simplicity program means as a mathematical function. The Bit Machine is an abstract machine that describes how programs are executed and how much memory they use. Nodes run an optimized implementation of each jet, written in C, instead of the Simplicity expression that specifies it. The evaluator, also written in C, runs programs inside the node, after the decoder has read each program and checked its types. [SimplicityHL](../glossary.md#simplicityhl) programs are compiled to Simplicity, so proofs about SimplicityHL source code depend on the compiler being correct.
