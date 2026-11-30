@@ -31,8 +31,8 @@ A Simplicity program passes through several layers between the code a developer 
 
 ```mermaid
 flowchart TD
-    spec[Formal semantics of Simplicity] -->|formally define| bm[Bit Machine]
-    spec -->|formally define| jets[Jet specifications]
+    spec[Formal semantics of Simplicity] -->|formally defines| bm[Bit Machine]
+    spec -->|formally defines| jets[Jet specifications]
     jets -->|implemented by| cjets[Jet implementations, written in C]
     bm -->|implemented by| ceval[Decoder, type checker, and evaluator, written in C]
     ceval -->|used by| node[Node validating a transaction]
