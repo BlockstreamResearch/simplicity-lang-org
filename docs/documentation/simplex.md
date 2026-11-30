@@ -51,6 +51,8 @@ This process analyzes the SimplicityHL source code in `simf/` and creates corres
 
 Whenever the SimplicityHL source code changes, re-run `simplex build` to regenerate the artifacts and keep them in sync with the contract's expectations.
 
+`simplex build` parses every `.simf` file that the `[build]` section of `Simplex.toml` selects, including files without a `main` function, such as modules. Only files with a `main` function produce artifacts. If any selected file doesn't parse, the build stops with `Failed to parse source '<path>': <error>` (0.3.0+). Fix the syntax error that `<error>` describes in the file at `<path>`, then run `simplex build` again. Simplex 0.2.0 instead prints `warning: skipping '<path>' as it doesn't parse: <error>`, continues the build without that file, and doesn't generate its artifacts.
+
 ???+ "SimplicityHL package dependencies"
     If your contract's `.simf` files import a separate SimplicityHL package (via `use` of an external crate, not just a local module), list it under `[dependencies]` in `Simplex.toml` and run `simplex install` to fetch it before building.
 
