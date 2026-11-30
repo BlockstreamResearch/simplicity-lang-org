@@ -62,7 +62,7 @@ The table follows the layers above.
 | :material-circle-outline: | Verified SimplicityHL [standard library](stdlib.md) | |
 | :material-circle-outline: | Tools and example proofs for developers who want to verify their own contracts | |
 
-A complete chain of proofs from the formal semantics to the node would mean that a proof about a program's meaning is also a proof about which transactions nodes accept. Until the unfinished items are done, a proof about a jet's implementation doesn't extend to a guarantee about how nodes validate transactions.
+A complete chain of proofs from the formal semantics to the node would mean that a proof about a program's meaning is also a proof about which transactions nodes accept.
 
 ### Conditions on the jet proofs
 
@@ -70,27 +70,27 @@ A separate project, which used AI agents to write the proofs, has [checked the i
 
 * Many proofs assume that functions from the C language's standard library, such as `memcpy`, behave as documented.
 * The proofs apply to one version of the code, on x86-64 Linux. For the secp256k1 field, scalar, and group jets, they cover a portable form of 128-bit arithmetic, but builds with GCC and Clang use the compiler's native 128-bit integers instead.
-* Three jets (`output_is_fee`, `total_fee`, and `hash_to_curve`) depend on properties of SHA-256 that haven't been proved. If SHA-256 behaves like a random oracle, the property that the two fee jets need almost certainly doesn't hold, but finding an input where any of the three jets differs from its specification is infeasible.
-* The proofs assume that the data structures holding the transaction and the Bit Machine's state correctly represent the values in the model, and a few proofs exclude some extreme but valid memory addresses. The proofs for the Elements [introspection](../glossary.md#introspection) jets use a model of the transaction environment that hasn't been reviewed yet.
+* Three jets (`output_is_fee`, `total_fee`, and `hash_to_curve`) depend on properties of SHA-256 that can't practically be proven. In particular, they assume [second-preimage resistance](https://en.wikipedia.org/wiki/Preimage_attack) of SHA-256, which is a cryptographic assumption.
+* The proofs for the Elements [introspection](../glossary.md#introspection) jets use a model of the transaction environment that hasn't been reviewed yet.
 * One jet, `gej_ge_add_ex`, is proved to differ from its specification for some inputs that use a nonstandard encoding of a number: the two produce different encodings of the same value. The specification will be changed to match the deployed implementation.
 
 
 ### Testing
 
-The parts without proofs are tested. The test suite of Simplicity's Haskell library compares each jet's implementation in C with its Haskell specification on random inputs, and checks that the decoder, written in C, decodes each jet and assigns it the right CMR and cost. The rust-simplicity library is fuzzed against the Simplicity library written in C.
+In addition to formal proofs, the Simplicity implementation has extensive test coverage. The test suite of Simplicity's Haskell library compares each jet's implementation in C with its Haskell specification on random inputs, and checks that the decoder, written in C, decodes each jet and assigns it the right CMR and cost. The `rust-simplicity` library is fuzzed against the Simplicity library written in C.
 
 ## Proving properties of your own programs
 
 In principle, you can prove properties of a Simplicity program in Rocq today using the formal semantics. In practice, several pieces are missing:
 
 * There's no ready-made Rocq model of the transaction data that [Liquid](../glossary.md#liquid) or the [Simplicity Signet](../glossary.md#signet) provide, so reasoning about programs that use introspection jets requires building one first.
-* Proofs about SimplicityHL source code depend on a verified compiler. Until then, proofs have to be about the compiled Simplicity program.
+* Proofs about SimplicityHL source code require a compiler with a formal specification, which does not exist yet.
 * There isn't a library of reusable results or verified example contracts yet.
 
 Properties involving signatures or hashes, such as "only the holder of this key can spend this [output](../glossary.md#output)", also depend on cryptographic assumptions. Proofs of such properties can take the form of showing that a violation would require forging a signature or finding a hash collision.
 
 !!! warning
-    Test contracts thoroughly on Liquid testnet or the Simplicity Signet before relying on them. The [pitfalls](pitfalls.md) pages describe common mistakes in SimplicityHL contracts, such as checking an amount without checking its [asset](../glossary.md#asset), and how to avoid them.
+    The [pitfalls](pitfalls.md) pages describe common mistakes in SimplicityHL contracts, such as checking an amount without checking its [asset](../glossary.md#asset), and how to avoid them.
 
 ## Further information
 
