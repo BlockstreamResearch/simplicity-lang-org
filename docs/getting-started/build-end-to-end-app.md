@@ -108,7 +108,7 @@ Install [Simplex](../glossary.md#simplex), which runs SimplicityHL integration t
 against a local [Elements](../glossary.md#elements) regtest
 [node](../glossary.md#node) that it starts and supplies with test coins. Its installer,
 `simplexup`, also installs the regtest tools the tests use. The tests are written for
-Simplex 0.2.0, so install that release. Download the installer, read it if you want to,
+Simplex 0.3.0, so install that release. Download the installer, read it if you want to,
 then run it:
 
 ```bash
@@ -118,8 +118,8 @@ curl -fsSL -o "$SIMPLEX_DIR/bin/simplexup" \
     https://raw.githubusercontent.com/BlockstreamResearch/smplx/master/simplexup/simplexup
 chmod +x "$SIMPLEX_DIR/bin/simplexup"
 export PATH="$SIMPLEX_DIR/bin:$PATH"
-simplexup --install 0.2.0
-simplex --version   # Simplex 0.2.0
+simplexup --install 0.3.0
+simplex --version   # Simplex 0.3.0
 ```
 
 If you already had a newer Simplex,
@@ -132,7 +132,7 @@ Then set up the project and run the tests:
 simplex init allowance_example
 cd allowance_example
 rm tests/p2pk_test.rs simf/p2pk.simf      # init's own sample
-cargo add anyhow@1 smplx-std@=0.2.0       # the test needs these
+cargo add anyhow@1 smplx-std@=0.3.0       # the test needs these
 cp ../examples/allowance-simplex/simf/allowance.simf ./simf/
 cp ../examples/allowance-simplex/tests/allowance_test.rs ./tests/
 simplex build && simplex test
@@ -152,7 +152,7 @@ Exit Status: 0
 ```
 
 If a test shows `FAIL`, check that `allowance_example/Cargo.toml` has
-`smplx-std = "=0.2.0"` and that the two files copied into `allowance_example` are unchanged,
+`smplx-std = "=0.3.0"` and that the two files copied into `allowance_example` are unchanged,
 then see [Reporting problems](#reporting-problems).
 
 The first test runs through a full lifecycle. The second attempts a
@@ -237,7 +237,7 @@ On the **I'm the benefactor** tab, leave the mnemonic box blank, press **Open wa
 then **Request testnet funds**.
 
 You should see a balance within about a minute. Press **Sync & show balance** to check
-again. If it stays at zero, use the [Liquid testnet faucet](https://liquidtestnet.com/faucet) with the
+again. If it stays at zero, use the [Liquid testnet faucet :material-open-in-new:](https://liquidtestnet.com/faucet){target="_blank" title="Opens in a new tab"} with the
 address the page shows.
 
 ## 5. Get the beneficiary key that authorizes withdrawals
@@ -266,7 +266,9 @@ Open the **I'm the benefactor** tab and check the three values the page compiles
 - **Withdrawable per period**, which is `ALLOWANCE_AMOUNT` in sats. Keep it well above
   500. The page uses a fixed [fee](../glossary.md#fee) of 500 sats for every withdrawal
   and pays it out of the allowance, so the beneficiary can't withdraw an allowance of
-  500 sats or less.
+  500 sats or less. [`EXPLANATION.md`, "Limitations of the
+  examples"](https://github.com/BlockstreamResearch/simplicity-demo/blob/master/allowance-web/EXPLANATION.md#limitations-of-the-examples) describes how an application
+  should set the fee instead.
 - **Blocks between withdrawals**, which is `MIN_DISTANCE`. `3` means about three
   minutes, convenient for a first run; `1440` is about a day.
 
@@ -428,15 +430,15 @@ behind a password, and signs only after you approve each transaction.
 compares the two. In this step, you install Humid and fund it with testnet coins. In the next
 step, the page passes the contract to Humid, which builds and signs each transaction.
 
-Download Humid 1.1.5, check the archive's SHA-256 hash, and unpack it:
+Download Humid 2.0.0, check the archive's SHA-256 hash, and unpack it:
 
 ```bash
-curl -fsSLO https://github.com/BlockstreamResearch/humid/releases/download/1.1.5/humid-extension-1.1.5.zip
-echo "25dcf36655e0e9eae501c85c395dfca4d8b5a607f13f848541d7b1b2246fb416  humid-extension-1.1.5.zip" \
-    | shasum -a 256 -c && unzip -q humid-extension-1.1.5.zip -d humid
+curl -fsSLO https://github.com/BlockstreamResearch/humid/releases/download/2.0.0/humid-extension-2.0.0.zip
+echo "02f416baf101ed50d7ff98be3a11f28fd58163e8915707c5078ab73061ad7f9c  humid-extension-2.0.0.zip" \
+    | shasum -a 256 -c && unzip -q humid-extension-2.0.0.zip -d humid
 ```
 
-You should see `humid-extension-1.1.5.zip: OK`. If it prints `FAILED` instead, the archive
+You should see `humid-extension-2.0.0.zip: OK`. If it prints `FAILED` instead, the archive
 isn't unpacked; delete it and run the block again. If it fails again, see
 [Reporting problems](#reporting-problems).
 
@@ -446,21 +448,24 @@ select the `humid` folder inside `allowance-web`.
 You should see Humid listed and enabled. Then reload the allowance page, because the
 browser adds the extension only to pages loaded after it.
 
-Press the **Extensions** button (the puzzle-piece icon) in the top right of the browser
-and select **Humid** to create a wallet. During setup, don't switch to another application
-or click outside Humid's setup window, because the setup window closes.
+If the Humid icon ![](../assets/humid-icon.png){ width="20" height="20" }
+isn't in the browser toolbar at the top right, press the puzzle-piece **Extensions** button
+there, and press the pin next to **Humid**.
 
-1. Press **Create wallet**.
-2. Note the 12 words the **Recovery phrase** panel shows (without leaving Humid's window,
-   for example on paper or another device), and press **I saved it**.
+Press the Humid icon ![](../assets/humid-icon.png){ width="20" height="20" } in
+the toolbar to create a wallet.
+
+1. Press **Create wallet**. Humid continues the setup in a new browser tab.
+2. Save the 12 words the **Recovery phrase** panel shows. For a testnet wallet, you can
+   press **Copy** and paste them into a text editor. Then press **I saved the phrase**.
 3. Enter the three words it asks for, and press **Continue**.
 4. Enter a password of at least 8 characters twice and press **Create wallet**.
 
-If the setup window closes partway through, open Humid and start over. It shows a new
-recovery phrase, so note that one instead.
+You should see Humid's account panel in that tab, with a network menu reading **LIQUID** at
+the top left, a balance, and **Receive** and **Send** buttons.
 
-You should see Humid's account panel, with a network menu reading **LIQUID** at the top
-left, a balance, and **Receive** and **Send** buttons.
+Close the Humid tab to return to the allowance page. From now on, press the Humid icon in
+the toolbar to open the same panel.
 
 !!! warning "Switch Humid to Liquid testnet"
     Humid starts on Liquid mainnet. Open the **LIQUID** menu at the top left of the panel
@@ -472,7 +477,7 @@ You should see a [confidential](../glossary.md#confidential) address starting `t
 the Liquid testnet form.
 
 Fund Humid now, so its coins can confirm while you set up the page: use the
-[Liquid testnet faucet](https://liquidtestnet.com/faucet) to send testnet coins to that
+[Liquid testnet faucet :material-open-in-new:](https://liquidtestnet.com/faucet){target="_blank" title="Opens in a new tab"} to send testnet coins to that
 `tlq1…` address, not to the page's wallet.
 
 In Humid's account panel, select the test Liquid bitcoin (tLBTC)
@@ -521,6 +526,7 @@ Then fund the allowance through Humid:
 4. Approve Humid's `Perform a contract action?` window, which describes the transaction,
    with **Sign and send**. By default, if you haven't used Humid for 15 minutes, it first asks for
    your password in an `Unlock Humid` window.
+5. When Humid shows `Transaction sent`, press **Done** to close its window.
 
 ??? example "The call behind **Fund** in Humid mode"
 
@@ -535,7 +541,7 @@ Then fund the allowance through Humid:
 
     With **Broadcast for real** cleared, the page sends
     `broadcast: false`. Humid's button then reads **Sign**, and Humid signs the
-    transaction without sending it.
+    transaction without sending it and shows `Signed and returned` instead.
     [`REFERENCE.md`, "`processConfidentialTransaction`"](https://github.com/BlockstreamResearch/simplicity-demo/blob/master/allowance-web/REFERENCE.md#processconfidentialtransaction)
     documents the call.
 
@@ -552,7 +558,8 @@ On the **I'm the beneficiary** tab:
    balance.
 4. Approve Humid's `Perform a contract action?` window with **Sign and send**, unlocking
    Humid first if it asks.
-5. Repeat from 1 with each new instance, until you've claimed the `FullWithdraw`.
+5. When Humid shows `Transaction sent`, press **Done**.
+6. Repeat from 1 with each new instance, until you've claimed the `FullWithdraw`.
 
 You should see `PartialWithdraw broadcast by Humid.` or `FullWithdraw broadcast by Humid.`
 with a txid for each withdrawal. Within about a minute of the `FullWithdraw`, the spent
