@@ -1,30 +1,30 @@
 # Simplicity Quickstart
 
-Try a real smart contract transaction on [Liquid](../glossary.md#liquid) testnet with the `last_will.simf` contract.
+Try a real [smart contract](../glossary.md#smart-contract) [transaction](../glossary.md#transaction) on [Liquid](../glossary.md#liquid) testnet with the `last_will.simf` contract.
 
-You'll perform a [Liquid](../glossary.md#liquid) testnet transaction using the "last will" [covenant](../glossary.md#covenant). This allows an inheritor to claim funds after a delay if their benefactor goes silent, while the benefactor can postpone that indefinitely just by checking in.
+You'll perform a Liquid testnet transaction using the "last will" [covenant](../glossary.md#covenant). This allows an inheritor to claim funds after a delay if their benefactor goes silent, while the benefactor can postpone that indefinitely just by checking in.
 
 ??? note "Want to try it online with no download?"
-    You can also try an equivalent quickstart (and other Simplicity exercises and demos) online in your browser using the [Simplicity Codespace](https://github.com/codespaces/new/blockstream/simplicity-codespace).
+    You can also try an equivalent quickstart (and other [Simplicity](../glossary.md#simplicity) exercises and demos) online in your browser using the [Simplicity Codespace](https://github.com/codespaces/new/blockstream/simplicity-codespace).
 
 ## The contract
 
-This [smart contract](../glossary.md#smart-contract), written in [SimplicityHL](../glossary.md#simplicityhl), is called `last_will.simf`. It implements a covenant with an inheritance-after-timeout pattern, using three keys and three spending paths:
+This smart contract, written in [SimplicityHL](../glossary.md#simplicityhl), is called `last_will.simf`. It implements a covenant with an inheritance-after-timeout pattern, using three keys and three spending paths:
 
-* **Hot key**: the benefactor can "check in" at any time. Checking in re-creates the exact same contract at a new [UTXO](../glossary.md#utxo) (a [recursive covenant](../glossary.md#recursive-covenant)) and resets the inheritor's timelock. This is the key the benefactor is expected to use day-to-day.
+* **Hot key**: the benefactor can "check in" at any time. Checking in re-creates the exact same contract at a new [UTXO](../glossary.md#utxo) (a [recursive covenant](../glossary.md#recursive-covenant)) and resets the inheritor's [timelock](../glossary.md#timelock). This is the key the benefactor is expected to use day-to-day.
 * **Cold key**: the benefactor can also break out of the covenant entirely and move the funds anywhere, no matter what the timelock says. This key would typically be kept offline, since it's only needed in unusual circumstances. This quickstart doesn't exercise this path.
-* **Inheritor key**: after a [timelock](../glossary.md#timelock) has elapsed, the inheritor can claim everything.
+* **Inheritor key**: after a timelock has elapsed, the inheritor can claim everything.
 
 ```mermaid
 %%{init: {'flowchart': {'nodeSpacing': 150, 'rankSpacing': 100}}}%%
 flowchart TD
     F[Liquid testnet faucet] -- Funds --> C[Contract]
     C -- "Hot key:<br>check in<br>(repeat any number of times)" --> C
-    C -- "Inheritor key:<br>after timelock" --> H[Heir's wallet]
-    C -. "Cold key:<br>any time" .-> O[Owner's own wallet]
+    C -- "Inheritor key:<br>after timelock" --> H[Inheritor's wallet]
+    C -. "Cold key:<br>any time" .-> O[Benefactor's own wallet]
 ```
 
-The code (from the online <a href="https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/last_will.simf">SimplicityHL examples</a>) looks like this:
+The code (from the online [SimplicityHL examples](https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/last_will.simf)) looks like this:
 
 ```simplicityhl
 fn checksig(pk: Pubkey, sig: Signature) {
@@ -88,9 +88,9 @@ fn main() {
 }
 ```
 
-You'll play the roles both of the benefactor and the inheritor, using two different [private keys](../glossary.md#private-key). In a real deployment, these keys would belong to different people. The benefactor would also have a "cold key", most likely kept offline.
+You'll play the roles both of the benefactor and the inheritor, using two different [private keys](../glossary.md#private-key). In a real deployment, these keys would belong to different people.
 
-Please choose your preferred language environment immediately below. You can also run any version [online, with no download](https://github.com/codespaces/new/blockstream/simplicity-codespace).
+Choose your preferred language environment below.
 
 <!-- This is the page's only tabbed block, so Material assigns its tabs the
 anchors #__tabbed_1_1 (Rust) and #__tabbed_1_2 (bash/CLI), in document order,
@@ -102,7 +102,7 @@ the numbering and silently breaks those links. -->
 
     ## Rust quickstart
 
-    Before beginning, please <a href="https://rust-lang.org/tools/install/">make sure you have Rust installed.</a>
+    Before beginning, make sure you have [Rust installed](https://rust-lang.org/tools/install/).
 
     ## Demo walkthrough
 
@@ -118,7 +118,7 @@ the numbering and silently breaks those links. -->
 
     ### 2. Create a random seed for the demo's keypairs
 
-    Run this command to create a random seed value. (This will be used to derive keypairs used in the demo.)
+    Run this command to create a random seed value:
 
     ```bash
     openssl rand -hex 32
@@ -134,9 +134,9 @@ the numbering and silently breaks those links. -->
     cargo run last-will compile-to-testnet-address -v
     ```
 
-    This derives all three keypairs from the seed, substitutes their public keys (and the default `--min-distance-blocks 3`) into `last_will.simf`, and compiles it. The output will look something like this:
+    This derives all three keypairs from the seed, substitutes their [public keys](../glossary.md#public-key) (and the default `--min-distance-blocks 3`) into `last_will.simf`, and compiles it. The output will look something like this:
 
-    ```
+    ```text
     # Deriving keypairs from seed.
     # Compiling SimplicityHL program source_simf/last_will.simf.
 
@@ -162,7 +162,7 @@ the numbering and silently breaks those links. -->
     Contract's Liquid Testnet address: tex1p6df7ur00f9hc3k3y2g9ls6tl963sg59vm3pe9urytupxkhlpyrestuh6nm
     ```
 
-    (Without `-v`, you'll just see the address on the last line.) `MIN_DISTANCE_BLOCKS` defaults to 3 purely so this quickstart finishes in a few minutes, as Liquid Network blocks are created once per minute.
+    (Without `-v`, you'll just see the [address](../glossary.md#address) on the last line.) `MIN_DISTANCE_BLOCKS` defaults to 3 purely so this quickstart finishes in a few minutes, as Liquid testnet produces a block about once a minute.
 
     ### 4. Fund the contract on Liquid testnet
 
@@ -170,11 +170,11 @@ the numbering and silently breaks those links. -->
     cargo run last-will fund-from-faucet --address tex1p6df7ur00f9hc3k3y2g9ls6tl963sg59vm3pe9urytupxkhlpyrestuh6nm
     ```
 
-    **(Substitute the address from your own Step 3 output.)** This funds the contract with 100000 sats of tLBTC, and prints the funding transaction's ID; you'll need it for the next step. Wait for it to confirm (check <a href="https://blockstream.info/liquidtestnet/">the Explorer</a>) before continuing, since a relative timelock's clock starts at the confirming block, not at broadcast time.
+    **(Substitute the address from your own Step 3 output.)** This funds the contract with 100000 sats of test Liquid bitcoin (tLBTC), and prints the funding transaction's ID; you'll need it for the next step. Wait for it to confirm (check [the Explorer](https://blockstream.info/liquidtestnet/)) before continuing.
 
     ### 5. Check in with the hot key
 
-    This is the transaction the benefactor is expected to send periodically: it spends the current UTXO straight back to the *same contract address*, minus a fee, signed with the hot key. Producing this transaction is what resets the inheritor's timelock.
+    This is the transaction the benefactor is expected to send periodically: it spends the current UTXO straight back to the *same contract address*, minus a [fee](../glossary.md#fee), signed with the hot key. Producing this transaction is what resets the inheritor's timelock.
 
     ```bash
     cargo run last-will prove-alive --utxo <FAUCET_TXID>:0 --fee-sats 100 --broadcast
@@ -182,10 +182,10 @@ the numbering and silently breaks those links. -->
 
     Replace `<FAUCET_TXID>` with the transaction ID from Step 4. This derives all three keypairs again (needed to recompile the identical contract and re-derive its address), builds a transaction paying the contract's balance minus the fee back to itself, signs it with the hot key, builds the `Action::HotSpend` [witness](../glossary.md#witness), and (because `--broadcast` is set) submits it and prints the resulting txid.
 
-    ??? "What's happening here?"
+    ??? note "What's happening here?"
         Leave off `--broadcast` and the command prints the finalized raw transaction hex instead of submitting it.
 
-    Wait for this transaction to confirm too, and note the block height it confirms at (visible on <a href="https://blockstream.info/liquidtestnet/">the Explorer</a>): call it `HOT_CONFIRM_HEIGHT`. The inheritor's timelock is satisfied starting at block `HOT_CONFIRM_HEIGHT + 3` (or whatever `--min-distance-blocks` you used).
+    Wait for this transaction to confirm too, and note the block [height](../glossary.md#height) it confirms at (visible on [the Explorer](https://blockstream.info/liquidtestnet/)): call it `HOT_CONFIRM_HEIGHT`. The inheritor's timelock is satisfied starting at block `HOT_CONFIRM_HEIGHT + 3` (or whatever `--min-distance-blocks` you used).
 
     ### 6. Try to inherit early (should fail)
 
@@ -199,13 +199,13 @@ the numbering and silently breaks those links. -->
       --broadcast
     ```
 
-    Replace `<HOT_TXID>` with the txid from Step 5. This derives the keys, builds a transaction spending the hot-spend UTXO to the given destination, declares a relative-locktime distance of `--min-distance-blocks` (3 by default) on the input, signs with the inheritor's key, and builds the `Action::Inherit` witness, all of which succeeds locally, since the contract's own check only compares against the *declared* distance. The broadcast, though, should fail with something like `non-BIP68-final`: the node independently checks how many blocks have *actually* passed since `<HOT_TXID>` confirmed, and it's still close to zero.
+    Replace `<HOT_TXID>` with the txid from Step 5. This derives the keys, builds a transaction spending the hot-spend UTXO to the given destination, declares a relative-locktime distance of `--min-distance-blocks` (3 by default) on the [input](../glossary.md#input), signs with the inheritor's key, and builds the `Action::Inherit` witness, all of which succeeds locally, since the contract's own check only compares against the *declared* distance. The broadcast, though, should fail with something like `non-BIP68-final`: the [node](../glossary.md#node) independently checks how many blocks have *actually* passed since `<HOT_TXID>` confirmed, and it's still close to zero.
 
-    This is the same split explained on the [Timelocks](../documentation/timelocks.md#timelock-enforcement-mechanisms) page: Simplicity checks "does this transaction's declared `sequence` satisfy my rule?"; blockchain consensus separately checks "has enough real time actually passed to accept this `sequence`?" Both conditions must be satisfied.
+    This is the same split explained on the [Timelocks](../documentation/timelocks.md#timelock-enforcement-mechanisms) page: Simplicity checks "does this transaction's declared `sequence` satisfy my rule?"; blockchain consensus separately checks "have enough blocks actually passed to accept this `sequence`?" Both conditions must be satisfied.
 
     ### 7. Wait, then inherit for real
 
-    Wait until the chain tip reaches `HOT_CONFIRM_HEIGHT + 3` (watch <a href="https://blockstream.info/liquidtestnet/">the Explorer</a>, or poll it the way the [bash/CLI tab](#__tabbed_1_2) above does). At a block a minute on Liquid testnet, this should take about three minutes.
+    Wait until the chain tip reaches `HOT_CONFIRM_HEIGHT + 3` (watch [the Explorer](https://blockstream.info/liquidtestnet/), or poll it the way the [bash/CLI tab](#__tabbed_1_2) above does). At a block a minute on Liquid testnet, this should take about three minutes.
 
     Then run the *identical* command from Step 6 again:
 
@@ -217,14 +217,14 @@ the numbering and silently breaks those links. -->
       --broadcast
     ```
 
-    This time it should succeed, printing a txid. You can view the completed transaction on <a href="https://blockstream.info/liquidtestnet/">the Explorer</a>.
+    This time it should succeed, printing a txid. You can view the completed transaction on [the Explorer](https://blockstream.info/liquidtestnet/).
 
     ### Congratulations
 
     You've walked a single contract through all three roles of a realistic covenant: funding it, proving activity to keep it alive, watching the network itself enforce a timelock the contract applied, and finally exercising the fallback path once that timelock had elapsed.
 
-    ??? "See more technical details"
-        All four `last-will` subcommands support the `-v` option for verbose output, including the full compiled SimplicityHL source and parameter/witness values.
+    ??? note "See more technical details"
+        All four `last-will` subcommands support the `-v` option for verbose output, including the full compiled SimplicityHL source and [parameter](../glossary.md#parameter)/witness values.
 
     #### Next steps
 
@@ -232,16 +232,16 @@ the numbering and silently breaks those links. -->
     * Read more about how relative and absolute timelocks work, and why they can only enforce *minimum* times, in [Timelocks](../documentation/timelocks.md).
     * Read more about state and recursive covenants in [Covenants & State Management](../documentation/state.md).
     * Try the same story in the [bash/CLI](#__tabbed_1_2) tab above.
-    * See <a href="https://github.com/BlockstreamResearch/SimplicityHL/tree/master/examples">more example contracts</a> demonstrating other SimplicityHL language features.
+    * See [more example contracts](https://github.com/BlockstreamResearch/SimplicityHL/tree/master/examples) demonstrating other SimplicityHL language features.
 
 === "bash/CLI"
 
     ## bash/CLI quickstart
 
-    Before beginning, please <a href="/documentation/toolchain">make sure you have installed the toolchain applications</a> (`simc` and `hal-simplicity`). You'll also need `curl` and `jq`.
+    Before beginning, make sure you've installed the [toolchain applications](../documentation/toolchain.md) (`simc` and `hal-simplicity`). You'll also need `curl` and `jq`.
 
     ??? note "Want to skip typing individual commands?"
-        A complete script that runs every step below automatically is available at <a href="/assets/last-will-demo.sh">last-will-demo.sh</a>. Download it and run `bash last-will-demo.sh`. The walkthrough below explains what it's doing, step by step.
+        A complete script that runs every step below automatically is available at [`last-will-demo.sh`](../assets/last-will-demo.sh). Download it and run `bash last-will-demo.sh`. The walkthrough below explains what it's doing, step by step.
 
     ## Demo walkthrough
 
@@ -270,11 +270,11 @@ the numbering and silently breaks those links. -->
     DESTINATION_ADDRESS=tex1q9hgs7pj8etd92rw5qz3dymvujffxzylmj6a28h
     ```
 
-    `INTERNAL_KEY` is the standard BIP 341 unspendable [internal key](../glossary.md#internal-key), and the private keys are intentionally the small integers 1, 2, and 3. In a real contract these would be long random numbers, generated and held separately by each party. `DESTINATION_ADDRESS` is where the inheritor's claim will send funds; it defaults to a Liquid testnet faucet return address so nothing is wasted.
+    `INTERNAL_KEY` is the standard BIP 341 unspendable [internal key](../glossary.md#internal-key), and the private keys are intentionally the small integers 1, 2, and 3. In a real contract these would be long random numbers, generated and held separately by each party. `DESTINATION_ADDRESS` is where the inheritor's claim will send funds; it's set to a Liquid testnet faucet return address, so the test Liquid bitcoin (tLBTC) goes back to the faucet.
 
     `MIN_DISTANCE_BLOCKS` is set to 3 purely so this quickstart finishes in a few minutes. [Liquid testnet blocks land once a minute](../documentation/timelocks.md#timelock-measurement-units), so you'll only have to wait three minutes in order to inherit the contract's funds. A longer, more realistic period can be achieved by raising this number, up to a point. `Distance` is capped at 65535, which at one block a minute is only about 45 days. A real deployment wanting something like a 180-day check-in period would need to use [a different timelock enforcement method](../documentation/timelocks.md#relative-timelock-in-simplicityhl) instead.
 
-    Now write out the `.args` file substituting these values into the contract's parameters:
+    Write the `.args` file, substituting these values into the contract's [parameters](../glossary.md#parameter):
 
     ```bash
     cat > last_will.args << EOF
@@ -295,9 +295,9 @@ the numbering and silently breaks those links. -->
     simc -Z enums last_will.simf -a last_will.args
     ```
 
-    (This contract uses SimplicityHL's `enum` feature, which is still experimental. Compiling it requires passing `-Z enums` to `simc`.)
+    This contract uses SimplicityHL's `enum` feature (0.7.0+), which is still experimental. Compiling it requires passing `-Z enums` to `simc`.
 
-    Now derive the contract's address and compute its [CMR](../glossary.md#cmr), which you'll need in later steps to attach the program to a [PSET](../glossary.md#pset):
+    Derive the contract's address and compute its [CMR](../glossary.md#cmr), which you'll need in later steps to attach the [program](../glossary.md#program) to a [PSET](../glossary.md#pset):
 
     ```bash
     COMPILED_PROGRAM=$(simc -Z enums last_will.simf -a last_will.args --json | jq -r .program)
@@ -305,22 +305,22 @@ the numbering and silently breaks those links. -->
     CONTRACT_ADDRESS=$(hal-simplicity simplicity info "$COMPILED_PROGRAM" | jq -r .liquid_testnet_address_unconf)
     ```
 
-    Fund it from the Liquid testnet faucet, which provides free tLBTC assets for testing and experimentation:
+    Fund it from the Liquid testnet faucet, which provides tLBTC, a testnet-only [asset](../glossary.md#asset):
 
     ```bash
     FAUCET_TXID=$(curl "https://liquidtestnet.com/api/faucet?address=$CONTRACT_ADDRESS&action=lbtc" 2>/dev/null | jq -r .txid)
     ```
 
-    Wait for this transaction to confirm before continuing. You can check <a href="https://blockstream.info/liquidtestnet/">the Explorer</a>, or `curl https://blockstream.info/liquidtestnet/api/tx/$FAUCET_TXID/status` until it reports `"confirmed": true`. This matters here specifically because a relative timelock's clock starts at the confirming block, not at broadcast time, so the steps below need this input to have actually landed in a block.
+    Wait for this transaction to confirm before continuing. You can check [the Explorer](https://blockstream.info/liquidtestnet/), or `curl https://blockstream.info/liquidtestnet/api/tx/$FAUCET_TXID/status` until it reports `"confirmed": true`.
 
     ### 4. Check in with the hot key
 
     This is the transaction the benefactor is expected to send periodically: it spends the current UTXO straight back to the *same contract address*, minus a [fee](../glossary.md#fee), signed with the hot key. Producing this transaction is what resets the inheritor's timelock. The covenant doesn't track a countdown anywhere; it just requires this specific action to keep happening, repeatedly creating a fresh copy of the same covenant.
 
-    First, fetch the details of the UTXO you're about to spend. The Explorer API reports its value in satoshis, but `hal-simplicity` expects an amount in LBTC, so the last three lines convert it:
+    First, fetch the details of the UTXO you're about to spend. The Explorer API reports its value in satoshis, but `hal-simplicity` expects an amount in tLBTC, so the last three lines convert it:
 
     ```bash
-    curl https://liquid.network/liquidtestnet/api/tx/$FAUCET_TXID > input-tx.json
+    curl https://blockstream.info/liquidtestnet/api/tx/$FAUCET_TXID > input-tx.json
     HEX=$(jq -r '.vout[0].scriptpubkey' < input-tx.json)
     ASSET=$(jq -r '.vout[0].asset' < input-tx.json)
     SATS=$(jq -r '.vout[0].value' < input-tx.json)
@@ -330,7 +330,7 @@ the numbering and silently breaks those links. -->
     VALUE=$(printf '%d.%08d' "$WHOLE" "$REMAINDER")
     ```
 
-    There are 100,000,000 satoshis in one LBTC. Dividing by this quantity gives the whole number of LBTC, with the remainder being the number of satoshis left over. `printf` joins the two with `%08d`, which pads the remainder to the eight decimal places an LBTC amount always carries, so 99900 satoshis becomes `0.00099900`. These calculations are performed in whole numbers, keeping the result exact down to the individual satoshi.
+    There are 100,000,000 satoshis in one tLBTC. Dividing by this quantity gives the whole number of tLBTC, with the remainder being the number of satoshis left over. `printf` joins the two with `%08d`, which pads the remainder to the eight decimal places of a tLBTC amount, so 99900 satoshis becomes `0.00099900`. These calculations are performed in whole numbers, keeping the result exact down to the individual satoshi.
 
     Build a [PSET](../glossary.md#pset) with two [outputs](../glossary.md#output): the refreshed contract, and an explicit fee. (The presence of these two outputs is what `recursive_covenant()` checks for above; the contract will reject anything else.)
 
@@ -343,7 +343,7 @@ the numbering and silently breaks those links. -->
     PSET=$(hal-simplicity simplicity pset update-input "$PSET" 0 -i "$HEX:$ASSET:$VALUE" -c "$CMR" -p "$INTERNAL_KEY" | jq -r .pset)
     ```
 
-    Sign it with the hot key, and build the witness. `witness::ACTION` needs to carry the `Action::HotSpend` enum variant along with the signature:
+    Sign it with the hot key, and build the [witness](../glossary.md#witness). `witness::ACTION` needs to carry the `Action::HotSpend` enum variant along with the signature:
 
     ```bash
     HOT_SIGNATURE=$(hal-simplicity simplicity sighash "$PSET" 0 "$CMR" -x "$PRIVKEY_HOT" | jq -r .signature)
@@ -362,7 +362,7 @@ the numbering and silently breaks those links. -->
     WITNESS=$(simc -Z enums last_will.simf -a last_will.args -w last_will.wit --json | jq -r .witness)
 
     PSET=$(hal-simplicity simplicity pset finalize "$PSET" 0 "$PROGRAM" "$WITNESS" | jq -r .pset)
-    RAW_TX=$(hal-simplicity simplicity pset extract "$PSET" | jq -r)
+    RAW_TX=$(hal-simplicity simplicity pset extract "$PSET" | jq -r .)
 
     HOT_TXID=$(curl -X POST "https://blockstream.info/liquidtestnet/api/tx" -d "$RAW_TX" 2>/dev/null)
     ```
@@ -375,12 +375,12 @@ the numbering and silently breaks those links. -->
 
     ### 5. Try to inherit early (should fail)
 
-    With the benefactor apparently still active, the inheritor shouldn't be able to claim anything yet. Let's confirm the contract actually enforces that, not just trust it.
+    With the benefactor apparently still active, the inheritor shouldn't be able to claim anything yet.
 
     Fetch the hot-spend output's details, the same way as before:
 
     ```bash
-    curl https://liquid.network/liquidtestnet/api/tx/$HOT_TXID > input-tx.json
+    curl https://blockstream.info/liquidtestnet/api/tx/$HOT_TXID > input-tx.json
     HEX=$(jq -r '.vout[0].scriptpubkey' < input-tx.json)
     ASSET=$(jq -r '.vout[0].asset' < input-tx.json)
     SATS=$(jq -r '.vout[0].value' < input-tx.json)
@@ -418,16 +418,16 @@ the numbering and silently breaks those links. -->
     WITNESS=$(simc -Z enums last_will.simf -a last_will.args -w last_will.wit --json | jq -r .witness)
 
     PSET=$(hal-simplicity simplicity pset finalize "$PSET" 0 "$PROGRAM" "$WITNESS" | jq -r .pset)
-    INHERIT_RAW_TX=$(hal-simplicity simplicity pset extract "$PSET" | jq -r)
+    INHERIT_RAW_TX=$(hal-simplicity simplicity pset extract "$PSET" | jq -r .)
     ```
 
-    Note that `finalize` and `extract` both **succeed**. That's expected: the contract's own check only compares against the `sequence` value you just declared, and 3 satisfies "at least 3". Now try broadcasting it anyway:
+    `finalize` and `extract` both *succeed*. That's expected: the contract's own check only compares against the `sequence` value you just declared, and 3 satisfies "at least 3". Now try broadcasting it anyway:
 
     ```bash
     curl -X POST "https://blockstream.info/liquidtestnet/api/tx" -d "$INHERIT_RAW_TX"
     ```
 
-    This should be rejected with something like `non-BIP68-final`. The contract approved the transaction; the [node](../glossary.md#node) didn't, because it independently checks how many blocks have *actually* passed since `HOT_TXID` confirmed, and it's still close to zero. This is the same split explained on the [Timelocks](../documentation/timelocks.md#timelock-enforcement-mechanisms) page: Simplicity checks "does this transaction's declared `sequence` satisfy my rule?"; blockchain consensus separately checks "has enough real time actually passed to accept this `sequence`?" Both conditions must be satisfied.
+    This should be rejected with something like `non-BIP68-final`. The contract approved the transaction; the [node](../glossary.md#node) didn't, because it independently checks how many blocks have *actually* passed since `HOT_TXID` confirmed, and it's still close to zero. This is the same split explained on the [Timelocks](../documentation/timelocks.md#timelock-enforcement-mechanisms) page: Simplicity checks "does this transaction's declared `sequence` satisfy my rule?"; blockchain consensus separately checks "have enough blocks actually passed to accept this `sequence`?" Both conditions must be satisfied.
 
     Hold onto `INHERIT_RAW_TX`: you'll resend the exact same bytes in Step 7, unchanged.
 
@@ -444,7 +444,7 @@ the numbering and silently breaks those links. -->
     curl -sSL https://blockstream.info/liquidtestnet/api/blocks/tip/height
     ```
 
-    At a block a minute, this should take about three minutes. Watch <a href="https://blockstream.info/liquidtestnet/">the Explorer</a> if you'd rather not poll from the command line.
+    At a block a minute, this should take about three minutes. Watch [the Explorer](https://blockstream.info/liquidtestnet/) if you'd rather not poll from the command line.
 
     ### 7. Inherit for real
 
@@ -454,7 +454,7 @@ the numbering and silently breaks those links. -->
     curl -X POST "https://blockstream.info/liquidtestnet/api/tx" -d "$INHERIT_RAW_TX"
     ```
 
-    This time it should be accepted, and you'll get back a txid. You can view the completed transaction on <a href="https://blockstream.info/liquidtestnet/">the Explorer</a>.
+    This time it should be accepted, and you'll get back a txid. You can view the completed transaction on [the Explorer](https://blockstream.info/liquidtestnet/).
 
     ### Congratulations
 
@@ -466,4 +466,4 @@ the numbering and silently breaks those links. -->
     * Read more about how relative and absolute timelocks work, and why they can only enforce *minimum* times, in [Timelocks](../documentation/timelocks.md).
     * Read more about state and recursive covenants in [Covenants & State Management](../documentation/state.md).
     * Try the same story in the [Rust](#__tabbed_1_1) tab above.
-    * See <a href="https://github.com/BlockstreamResearch/SimplicityHL/tree/master/examples">more example contracts</a> demonstrating other SimplicityHL language features.
+    * See [more example contracts](https://github.com/BlockstreamResearch/SimplicityHL/tree/master/examples) demonstrating other SimplicityHL language features.
