@@ -92,6 +92,6 @@ Properties involving signatures or hashes, such as "only the holder of this key 
 !!! warning
     The [pitfalls](pitfalls.md) pages describe common mistakes in SimplicityHL contracts, such as checking an amount without checking its [asset](../glossary.md#asset), and how to avoid them.
 
-## Further information
+<!-- ## Further information
 
-The Simplicity repository has a detailed [verification roadmap](https://github.com/BlockstreamResearch/simplicity/blob/master/docs/VERIFICATION.md) and a [status reference](https://github.com/BlockstreamResearch/simplicity/blob/master/docs/VERIFICATION-STATUS.md) for people working on the proofs. The existing proofs are in the repository's [`Coq` directory](https://github.com/BlockstreamResearch/simplicity/tree/master/Coq).
+The Simplicity repository has a detailed [verification roadmap](https://github.com/BlockstreamResearch/simplicity/blob/master/docs/VERIFICATION.md) and a [status reference](https://github.com/BlockstreamResearch/simplicity/blob/master/docs/VERIFICATION-STATUS.md) for people working on the proofs. The existing proofs are in the repository's [`Coq` directory](https://github.com/BlockstreamResearch/simplicity/tree/master/Coq). -->
