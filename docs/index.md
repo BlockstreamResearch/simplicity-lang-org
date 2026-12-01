@@ -15,7 +15,7 @@ The tutorials on this site currently target Liquid testnet for learning purposes
 <div class="grid cards" markdown>
 
 - ### :material-microscope: Formally specified
-  Simplicity's semantics are formally defined and suitable for machine-checked proofs, giving high assurance that the implementation matches the specification.
+  Simplicity's semantics are formally defined and designed for machine-checked proofs. See [what has been formally verified so far](documentation/formal-verification.md).
 
 - ### :material-gauge: Predictable execution cost
   Every program has a statically bounded cost, known before you fund a transaction: no surprise fees, no out-of-gas failures.
