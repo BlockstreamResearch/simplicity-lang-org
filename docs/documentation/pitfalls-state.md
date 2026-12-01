@@ -4,7 +4,7 @@ A [contract](../glossary.md#contract) that carries [state](state.md) from one [t
 
 ## Contention for a shared UTXO
 
-A [recursive covenant](../glossary.md#recursive-covenant) that holds a shared balance exists as one [UTXO](../glossary.md#utxo) at a time. Each spend consumes that UTXO and creates its successor, so spends of the contract form a single sequence. When many parties are entitled to act on the contract at around the same time, they contend for that one UTXO.
+A [recursive covenant](../glossary.md#recursive-covenant) that keeps a shared balance in a single [UTXO](../glossary.md#utxo) has one such UTXO at a time. Each spend consumes that UTXO and creates its successor, so spends of the contract form a single sequence. When many parties are entitled to act on the contract at around the same time, they contend for that one UTXO.
 
 Consider a prediction market that keeps its reserve in a single [covenant](../glossary.md#covenant) UTXO. When the market resolves, hundreds of holders of winning [tokens](../glossary.md#token) may each be entitled to redeem their tokens for a share of the reserve. Each holder builds a transaction that spends the current reserve UTXO, pays out the holder's share, and returns the rest to a new copy of the covenant. Only one of those transactions can be mined. The others spend an [output](../glossary.md#output) that no longer exists, so they're invalid and don't confirm. They don't cost their senders any [fee](../glossary.md#fee), but each sender has to find the new reserve UTXO and build the claim again, and most of them lose the next round too.
 
@@ -18,7 +18,7 @@ The contract's rules hold throughout, and every claimant can redeem eventually. 
 
 The same contention affects any covenant that several parties can update independently, such as a [vault](../glossary.md#vault) with several authorized withdrawers, a pool that accepts deposits from anyone, or an auction that accepts bids. A contract in which only one party can act at each stage doesn't have this problem.
 
-The first three mitigations below have to be chosen when the contract is designed. A liquidity provider works with any contract.
+The contract's designer has to choose the first three mitigations below. A liquidity provider works with any contract.
 
 ### Batching
 
@@ -48,7 +48,7 @@ floor(a/n) + floor(b/n)  !=  floor((a+b)/n)      whenever the remainders sum to 
 
 "Apply a rounded delta to the old value" and "recompute from the new state variable" are therefore different functions, even though they describe the same intent. A covenant that writes state the first way and verifies it the second way accepts its own updates for a while, and then rejects every spend.
 
-Consider a loan covenant that releases collateral in proportion to the debt repaid. It stores the remaining debt in a state slot, and on each spend it re-derives how much collateral should still be held. The example uses `mul_div_64`, `safe_add_64` and `safe_sub_64` from the [standard library](stdlib.md), and the input helpers from the [lending contract](https://github.com/BlockstreamResearch/simplicity-lending)'s `helper.simf`:
+Consider a loan covenant that releases collateral in proportion to the debt repaid. It stores the remaining debt in a state slot, and on each spend it re-derives how much collateral should still be held. The example uses `mul_div_64`, `add_64` and `sub_64` from the [standard library](stdlib.md), and the input helpers from the [lending contract](https://github.com/BlockstreamResearch/simplicity-lending)'s `helper.simf`:
 
 ```simplicityhl
 // Verifier: the invariant this covenant maintains.
@@ -58,11 +58,11 @@ fn collateral_for(repaid: u64) -> u64 {
 
 fn validate_collateral_input(input_index: u32, current_debt: u64) -> u64 {
     let (asset, held): (u256, u64) = get_input_explicit_asset_and_amount(input_index);
-    let repaid: u64 = safe_sub_64(TOTAL_DEBT, current_debt);
+    let repaid: u64 = sub_64(TOTAL_DEBT, current_debt);
 
     check_assets_eq(asset, COLLATERAL_ASSET_ID);
     // held + already-released == the original collateral
-    check_asset_amounts_eq(safe_add_64(held, collateral_for(repaid)), COLLATERAL);
+    check_asset_amounts_eq(add_64(held, collateral_for(repaid)), COLLATERAL);
 
     held
 }
@@ -73,7 +73,7 @@ A common way to write the producer is to round the increment:
 ```simplicityhl
 // Incorrect: rounds the delta, so the result drifts away from the invariant above.
 let to_release: u64 = collateral_for(amount_repaid);
-let new_held: u64 = safe_sub_64(held, to_release);
+let new_held: u64 = sub_64(held, to_release);
 ```
 
 Each spend loses up to one unit of agreement with `validate_collateral_input`. After enough spends the stored collateral is one unit higher than the invariant allows, so the next spend's own input check fails. If every spending path runs this input check, as in the lending contract, every path fails with it, including the paths that exist to recover the funds. The collateral is permanently unspendable.
@@ -82,11 +82,11 @@ The producer must instead be derived from the new state:
 
 ```simplicityhl
 // Correct: a difference of two absolute values, both computed by the verifier's own function.
-let repaid_after: u64 = safe_add_64(repaid_before, amount_repaid);
+let repaid_after: u64 = add_64(repaid_before, amount_repaid);
 let released_before: u64 = collateral_for(repaid_before);
 let released_after:  u64 = collateral_for(repaid_after);
-let to_release: u64 = safe_sub_64(released_after, released_before);
-let new_held: u64 = safe_sub_64(held, to_release);
+let to_release: u64 = sub_64(released_after, released_before);
+let new_held: u64 = sub_64(held, to_release);
 ```
 
 Now `new_held + collateral_for(repaid_after) == COLLATERAL` holds by construction, for every schedule of repayments, because both sides are built from the same `collateral_for`. In the correct version the per-spend release amount varies (27, 27, 27, 28, 27, and so on), where the incorrect version releases the same amount every time.
@@ -98,7 +98,7 @@ Two consequences need separate checks:
 * A percentage taken with `floor` *per transaction* can be driven to zero by splitting the payment into small enough increments. A 10% fee on amounts below 10 units is no fee at all, repeatable indefinitely.
 * An aggregate recomputed later from a total won't equal the sum of incrementally rounded parts, so a covenant that reconstructs "how much has been paid so far" can compute a total that its own balance contradicts. If that total selects a branch, such as whether a vault is finished, the contract can become unable to reach its terminal state.
 
-A state diagram doesn't catch any of this: the state machine is correct and every transition exists. Only the arithmetic drifts. To catch it, write the producer and the verifier next to each other and confirm they're the same expression, and test more than two consecutive transitions with amounts that don't divide evenly. With drift of one unit per transition, the first rejected spend is often the third, after the second has already written the bad state.
+A state diagram doesn't catch any of this: the state machine is correct and every transition exists. Only the arithmetic drifts. To catch it, write the producer and the verifier next to each other and confirm they're the same expression, and test more than two consecutive transitions with amounts that don't divide evenly. With drift of up to one unit per transition, the first rejected spend is often the third, after the second has already written the bad state.
 
 ## Output constraints in state updates
 
