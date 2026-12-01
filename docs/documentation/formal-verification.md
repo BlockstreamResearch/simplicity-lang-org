@@ -66,7 +66,7 @@ A complete chain of proofs from the formal semantics to the node would mean that
 
 ### Conditions on the jet proofs
 
-A separate project, which used AI agents to write the proofs, has [checked the implementation of every jet](https://github.com/BlockstreamResearch/simplicity/blob/master/docs/VERIFICATION-STATUS.md#verification-of-c-jet-implementations-against-compcert-c-semantics) in both [integrations](../glossary.md#integration) against its specification. All but one are proved to match, under the following conditions:
+A separate project, which used AI agents to write the proofs, has [checked the implementation of every jet](https://github.com/brenorb/simplicity/tree/feat/jet-equivalence) in both [integrations](../glossary.md#integration) against its specification. All but one are proved to match, under the following conditions:
 
 * Many proofs assume that functions from the C language's standard library, such as `memcpy`, behave as documented.
 * The proofs apply to one version of the code, on x86-64 Linux. For the secp256k1 field, scalar, and group jets, they cover a portable form of 128-bit arithmetic, but builds with GCC and Clang use the compiler's native 128-bit integers instead.
