@@ -236,9 +236,10 @@ The page has its own single-signature wallet, separate from the
 On the **I'm the benefactor** tab, leave the mnemonic box blank, press **Open wallet**,
 then **Request testnet funds**.
 
-You should see a balance within about a minute. Press **Sync & show balance** to check
-again. If it stays at zero, use the [Liquid testnet faucet :material-open-in-new:](https://liquidtestnet.com/faucet){target="_blank" title="Opens in a new tab"} with the
-address the page shows.
+The page shows the faucet's transaction right away, and a balance within about a minute.
+Press **Sync & show balance** to check again. If the faucet refuses the request, or the
+balance stays at zero, use the [Liquid testnet faucet :material-open-in-new:](https://liquidtestnet.com/faucet){target="_blank" title="Opens in a new tab"} with
+the address the page shows.
 
 ## 5. Get the beneficiary key that authorizes withdrawals
 
@@ -498,7 +499,7 @@ disappear, along with the results of your page-signed allowance. Then press **Ch
 
 You should see `Humid is available on this page.`
 
-Press **Get my key from Humid**. The first call opens Humid's `Connect this dapp?` prompt;
+Press **Get my key from Humid**. The first call opens Humid's `Connect to localhost:8099` prompt;
 press **Connect**. [`REFERENCE.md`, "Sessions and prompts"](https://github.com/BlockstreamResearch/simplicity-demo/blob/master/allowance-web/REFERENCE.md#sessions-and-prompts)
 explains when the connect prompt appears again.
 
@@ -523,10 +524,10 @@ Then fund the allowance through Humid:
    Humid's activity list. Humid spends only confirmed funds.
 3. Set **Amount to lock** as you did to [fund the allowance](#7-fund-the-allowance), and
    press **Fund**.
-4. Approve Humid's `Perform a contract action?` window, which describes the transaction,
+4. Approve Humid's `Fund` window, which describes the transaction,
    with **Sign and send**. By default, if you haven't used Humid for 15 minutes, it first asks for
-   your password in an `Unlock Humid` window.
-5. When Humid shows `Transaction sent`, press **Done** to close its window.
+   your password in an `Unlock to continue` window.
+5. Press **Done** to close Humid's window once it shows `Transaction sent`.
 
 ??? example "The call behind **Fund** in Humid mode"
 
@@ -556,9 +557,9 @@ On the **I'm the beneficiary** tab:
 2. Leave **Dry run** cleared and press **Claim**.
 3. Confirm the page's summary, which names the action, the instance it spends and its
    balance.
-4. Approve Humid's `Perform a contract action?` window with **Sign and send**, unlocking
+4. Approve Humid's `Partial withdraw` or `Full withdraw` window with **Sign and send**, unlocking
    Humid first if it asks.
-5. When Humid shows `Transaction sent`, press **Done**.
+5. Press **Done** once Humid shows `Transaction sent`.
 6. Repeat from 1 with each new instance, until you've claimed the `FullWithdraw`.
 
 You should see `PartialWithdraw broadcast by Humid.` or `FullWithdraw broadcast by Humid.`
