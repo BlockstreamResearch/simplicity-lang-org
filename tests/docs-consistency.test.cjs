@@ -1,5 +1,6 @@
 // Facts that more than one page states, checked against the one page that owns
-// each: editing only one copy fails. Run with: node --test tests/
+// each: editing only one copy fails. Run with:
+// node --test tests/agent-setup.test.cjs tests/docs-consistency.test.cjs
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");

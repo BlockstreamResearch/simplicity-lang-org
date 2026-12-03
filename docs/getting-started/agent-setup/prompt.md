@@ -8,7 +8,7 @@ Inform the user we're installing:
 
 * Rust, through rustup, if it's missing
 * `simplexup`, the Simplex installer, in `${XDG_CONFIG_HOME:-$HOME}/.simplex/bin`, added to their shell profile
-* Simplex 0.2.0, with `simfmt` and the regtest tools
+* the latest Simplex release, with `simfmt` and the regtest tools
 * the `simplicityhl-simplex` skill, for you
 * a `hello_simplicity` project in the current directory
 
@@ -64,11 +64,11 @@ The installer recognizes bash, zsh and fish. With any other shell, it stops with
 
 ```bash
 export PATH="${XDG_CONFIG_HOME:-$HOME}/.simplex/bin:$PATH"
-simplexup --install 0.2.0
-simplex --version   # Simplex 0.2.0
+simplexup
+simplex --version   # Simplex and the version it installed
 ```
 
-`simplexup` downloads the release, checks it against the release's attestation, and installs `simplex` along with `simfmt` and the regtest tools that `simplex test` uses.
+`simplexup` downloads the latest release, checks it against the release's attestation, and installs `simplex` along with `simfmt` and the regtest tools that `simplex test` uses.
 
 ## 4. Add the SimplicityHL skill
 
@@ -95,18 +95,22 @@ If the directory already exists, `simplex init` reports `entity already exists`.
 
 ## 6. Write and run a test
 
-The starter test, `tests/p2pk_test.rs`, is a placeholder whose body is `todo!()`, so it fails until it's written. Using the `simplicityhl-simplex` skill, replace it with a test that sends coins from the test signer to the P2PK contract's address, then spends them with the signer's signature, waiting for each transaction to confirm. The [basic example in the smplx repository](https://github.com/BlockstreamResearch/smplx/blob/v0.2.0/examples/basic/tests/basic_test.rs) does the same with the generated `P2pkProgram`, `P2pkArguments` and `P2pkWitness` types. If the test returns `anyhow::Result`, add the crate first with `cargo add anyhow`.
+The starter test, `tests/p2pk_test.rs`, is a placeholder whose body is `todo!()`, so it fails until it's written. Replace it with the regtest sample in the `simplicityhl-simplex` skill's `references/regtest.md`, a complete `tests/p2pk_test.rs` for this starter contract. Its `owner_spends` test funds the contract and spends from it with the test signer's key. Its `other_key_cannot_spend` test checks that a contract locked to another key rejects the signer's spend.
+
+The sample is written for a project named `p2pk`, so change its `simplex_p2pk` imports to this project's crate, `simplex_hello_simplicity`. It returns `anyhow::Result`, so add the crate first with `cargo add anyhow`.
+
+Don't follow the skill's workflow for this project. That workflow is for writing a new contract: its first step deletes the starter contract and test, and it runs tests with `simplex test --no-simplex`, which runs plain Rust tests and skips `#[simplex::test]` tests like these. Keep the starter contract, and run the tests with this page's command:
 
 ```bash
 export PATH="${XDG_CONFIG_HOME:-$HOME}/.simplex/bin:$PATH"
 simplex test
 ```
 
-The first `simplex test` compiles the project's Rust dependencies, which can take several minutes. The test passes when it's listed as `PASS` and the output ends with a `Summary` line that reports no failures, followed by `Exit Status: 0`.
+The first `simplex test` compiles the project's Rust dependencies, which can take several minutes. The tests pass when both are listed as `PASS` and the output ends with a `Summary` line that reports no failures, followed by `Exit Status: 0`.
 
 ## 7. Report to the user
 
-Tell the user what you installed, where the `hello_simplicity` project is, what its test does, and whether it passed. Then point them to:
+Tell the user what you installed, where the `hello_simplicity` project is, what its tests do, and whether they passed. Then point them to:
 
 * [Simplex](../../documentation/simplex.md), for project configuration, writing and running tests, fuzz tests and `simplex fmt`
 * [Build a complete application from web to wallet](../build-end-to-end-app.md), which takes a contract from tests to Liquid testnet

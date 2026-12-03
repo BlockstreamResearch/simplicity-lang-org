@@ -1,6 +1,7 @@
 // Keeps the homepage "Copy setup prompt" panel, the prompt it copies, the setup
 // page, the agent instructions the prompt points to, and the end-to-end
-// tutorial in sync. Run with: node --test tests/
+// tutorial in sync. Run with:
+// node --test tests/agent-setup.test.cjs tests/docs-consistency.test.cjs
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { existsSync, readFileSync } = require("node:fs");
@@ -42,18 +43,14 @@ test("the end-to-end tutorial pins exactly one Simplex version", () => {
   assert.equal(versions.size, 1, `${TUTORIAL} pins ${[...versions].join(", ") || "no version"}`);
 });
 
-test("the agent instructions, setup page and homepage panel install the tutorial's Simplex version", () => {
-  const [expected] = simplexVersions(tutorial);
+// The agent setup installs the latest Simplex, and `simplex init` adds the
+// newest smplx-std, so the two match without a pin.
+test("the agent instructions, setup page and homepage panel don't pin a Simplex version", () => {
   for (const [file, text] of [[AGENT, agent], [SETUP, setup], [HERO, hero]]) {
     const versions = simplexVersions(text);
-    assert.ok(versions.length > 0, `${file} doesn't pin a Simplex version`);
-    for (const version of versions) {
-      assert.equal(
-        version,
-        expected,
-        `${file} installs Simplex ${version}, but ${TUTORIAL} uses ${expected}. Update both together.`
-      );
-    }
+    assert.deepEqual(versions, [], `${file} pins Simplex ${versions.join(", ")}; install the latest release instead`);
+    assert.doesNotMatch(text, /smplx-std(?:@| = ")=/, `${file} pins smplx-std; keep the version simplex init writes`);
+    assert.doesNotMatch(text, /smplx\/blob\/v\d/, `${file} links a Simplex release tag; link master instead`);
   }
 });
 
