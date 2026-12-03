@@ -30,15 +30,9 @@ This design avoids shared mutable state (as in Ethereum). Instead, every transit
 
 ## How do I prove my Simplicity contract is correct?
 
-Formal verification happens in [Coq/Rocq](https://rocq-prover.org/), not directly in Simplicity.
+Simplicity's semantics are formally defined in the [Rocq proof assistant](https://rocq-prover.org/) (formerly Coq), so properties of a Simplicity program can in principle be proved there. Tools and libraries for doing this with real contracts don't exist yet. There's no Rocq model of the transaction data that [introspection](../glossary.md#introspection) jets read, and proofs about SimplicityHL source code depend on a verified compiler.
 
-Process:
-
-  1. Simplicity semantics are modeled in Coq.
-
-  2. You prove correctness properties (safety, termination, resource use).
-
-  3. Proofs give guarantees before deployment.
+Until then, test contracts thoroughly on Liquid testnet or the [Simplicity Signet](../glossary.md#signet). See [Formal verification](../documentation/formal-verification.md) for what has been verified and what's planned.
 
 ## Simplicity is low-level. Do I write contracts directly in it?
 
