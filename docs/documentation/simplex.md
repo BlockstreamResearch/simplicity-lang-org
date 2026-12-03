@@ -8,6 +8,8 @@ A Simplex project's `Simplex.toml` file (automatically created by `simplex init`
 
 ## Installing Simplex
 
+The installer requires git and curl. `simplexup` also requires jq to read the release attestation, and Cargo from a Rust installation. Install any missing tools with your platform's package manager before continuing.
+
 You can get Simplex from the [smplx repository](https://github.com/BlockstreamResearch/smplx), or use the auto-install script:
 
 ```bash
