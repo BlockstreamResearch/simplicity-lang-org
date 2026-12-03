@@ -82,10 +82,10 @@ test("every command in the homepage panel appears in the agent instructions", ()
     .flatMap((m) => unescapeHtml(m[1]).split("&&"))
     .map((c) => c.trim());
   assert.ok(commands.length >= 5, "expected the panel to list its commands");
-  const agentLines = agent.split("\n").map((l) => l.trim());
+  const agentLines = agent.split("\n").map((l) => l.trim().replace(/\s+#.*$/, ""));
   for (const command of commands) {
     assert.ok(
-      agentLines.some((line) => line.startsWith(command)),
+      agentLines.includes(command),
       `"${command}" is in ${HERO} but not in ${AGENT}`
     );
   }

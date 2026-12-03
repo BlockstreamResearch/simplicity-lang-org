@@ -7,10 +7,11 @@ Install Simplex, add the SimplicityHL skill to yourself, then create a first pro
 Inform the user we're installing:
 
 * Rust, through rustup, if it's missing
+* git, curl or jq, through an existing package manager, if any is missing
 * `simplexup`, the Simplex installer, in `${XDG_CONFIG_HOME:-$HOME}/.simplex/bin`, added to their shell profile
 * the latest Simplex release, with `simfmt` and the regtest tools
 * the `simplicityhl-simplex` skill, for you
-* a `hello_simplicity` project in the current directory
+* a `hello_simplicity` project in the current directory, with two tests for its starter contract
 
 Run the sections in order without stopping between them. If a command fails in a way this page doesn't cover, stop and show the user the error.
 
@@ -38,6 +39,7 @@ Check the prerequisites:
 cargo --version    # Rust 1.91 or newer
 git --version
 curl --version
+jq --version       # required by simplexup to verify the release attestation
 npx --version      # comes with Node.js; runs the skill installer
 ```
 
@@ -49,6 +51,8 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 ```
 
 If `npx` isn't found, ask the user to install [Node.js](https://nodejs.org/en/download), which includes `npx`.
+
+If git, curl or jq is missing, install it with the platform's existing package manager before running the installer. On macOS with Homebrew, `brew install jq` installs jq; on Ubuntu or Debian, use `sudo apt-get install jq`. If no package manager is available, or installation needs privileges you don't have, name the missing tool and ask the user to install it. Recheck its version before continuing.
 
 ## 2. Install simplexup
 
@@ -78,7 +82,7 @@ npx skills add brenorb/freedom-skills -s simplicityhl-simplex -g -y -a claude-co
 
 Replace `claude-code` with your own name in the skills installer, such as `codex` or `cursor`. The `-g -y -a` flags install the skill globally, for you only, without waiting for input. The skill covers SimplicityHL syntax, the layout of a Simplex project, and how to build and test one.
 
-If you load new skills only when a session starts, tell the user to start a new session to use it.
+Read the installed skill's `SKILL.md` and `references/regtest.md` directly for this setup. If you require a new session to discover skills automatically, tell the user to restart for later work; finish this setup with the installed files.
 
 ## 5. Create a first project
 
@@ -97,7 +101,11 @@ If the directory already exists, `simplex init` reports `entity already exists`.
 
 The starter test, `tests/p2pk_test.rs`, is a placeholder whose body is `todo!()`, so it fails until it's written. Replace it with the regtest sample in the `simplicityhl-simplex` skill's `references/regtest.md`, a complete `tests/p2pk_test.rs` for this starter contract. Its `owner_spends` test funds the contract and spends from it with the test signer's key. Its `other_key_cannot_spend` test checks that a contract locked to another key rejects the signer's spend.
 
-The sample is written for a project named `p2pk`, so change its `simplex_p2pk` imports to this project's crate, `simplex_hello_simplicity`. It returns `anyhow::Result`, so add the crate first with `cargo add anyhow`.
+The sample is written for a project named `p2pk`, so change its `simplex_p2pk` imports to this project's crate, `simplex_hello_simplicity`. It returns `anyhow::Result`, so add the crate before running the tests:
+
+```bash
+cargo add anyhow
+```
 
 Don't follow the skill's workflow for this project. That workflow is for writing a new contract: its first step deletes the starter contract and test, and it runs tests with `simplex test --no-simplex`, which runs plain Rust tests and skips `#[simplex::test]` tests like these. Keep the starter contract, and run the tests with this page's command:
 

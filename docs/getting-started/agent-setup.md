@@ -12,13 +12,13 @@ Simplex runs on macOS on Apple silicon, Linux on x86_64, and Windows through WSL
 
 The agent:
 
-1. Checks for Rust 1.91+, git, curl and Node.js, and installs Rust with rustup if it's missing.
+1. Checks for Rust 1.91+, git, curl, jq and Node.js, and installs Rust with rustup if it's missing.
 2. Installs `simplexup`, the Simplex installer.
 3. Installs the latest Simplex release.
 4. Adds the `simplicityhl-simplex` skill.
 5. Creates a `hello_simplicity` project with a pay-to-public-key contract, and writes two tests from the skill's regtest sample: one funds the contract and spends from it with the right key, and one checks that a contract locked to another key rejects the spend. Then it runs them on regtest.
 
-Setup has worked when the agent reports that both `hello_simplicity` tests passed. [Simplex](../documentation/simplex.md) explains the project layout and how its tests work. If the agent doesn't use the skill afterward, start a new session: some agents load skills only when a session starts.
+Setup has worked when the agent reports that both `hello_simplicity` tests passed. [Simplex](../documentation/simplex.md) explains the project layout and how its tests work. The agent reads the installed skill during setup. If your agent requires a new session to discover skills automatically, restart it for later work.
 
 ??? abstract "The full instructions your agent follows"
 

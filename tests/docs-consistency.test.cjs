@@ -17,6 +17,19 @@ const AGENT = "docs/getting-started/agent-setup/prompt.md";
 const SETUP = "docs/getting-started/agent-setup.md";
 const HERO = "overrides/main.html";
 
+// simplexup checks these with need_cmd before downloading and verifying a
+// release. In particular, jq isn't installed by either Rust or Node.js.
+test("all setup paths disclose simplexup's git, curl and jq prerequisites", () => {
+  for (const file of [SIMPLEX, AGENT, SETUP, HERO]) {
+    for (const tool of ["git", "curl", "jq"]) {
+      assert.match(read(file), new RegExp(`\\b${tool}\\b`), `${file} must disclose the ${tool} prerequisite`);
+    }
+  }
+  for (const tool of ["git", "curl", "jq"]) {
+    assert.match(read(AGENT), new RegExp(`^${tool} --version\\b`, "m"), `${AGENT} must check ${tool} before installation`);
+  }
+});
+
 const all = (text, re) => [...text.matchAll(re)].map((m) => m[1]);
 
 function only(file, values, what) {
