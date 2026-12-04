@@ -32,7 +32,9 @@
 .hero {
     background-color: var(--md-primary-fg-color);
     color: var(--md-primary-bg-color);
-    padding: 4rem 1rem;
+    /* Kept compact so that the agent strip below the hero fits on a laptop
+       screen without scrolling. */
+    padding: 3rem 1rem 2.5rem;
     text-align: center;
 }
 
@@ -51,7 +53,7 @@
 .hero p {
     font-size: 1.2rem;
     max-width: 600px;
-    margin: 0 auto 2rem;
+    margin: 0 auto 1.5rem;
 }
 
 .hero .md-button {
@@ -180,41 +182,98 @@
   margin-bottom: 0.15em;
 }
 
-/* Homepage "Copy setup prompt" button and its "What it runs" steps (markup in
-   overrides/main.html). Copying and the collapsible are Material's own; these
-   rules only fit them into the dark hero. */
-.md-typeset .hero .agent-label {
-    font-size: 0.8rem;
-    opacity: 0.75;
-    margin: 1.25rem auto 0.6rem;
-    max-width: none;
+/* Homepage agent strip below the hero (markup in overrides/main.html): the
+   "Copy setup prompt" button and its "What it runs" steps on the left, the
+   llms.txt pointer for agents on the right. Copying and the toggle are
+   Material's own clipboard handling plus javascript/agent-setup.js. */
+.md-typeset .agent-strip {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 0 2rem;
+    margin: 0 0 2rem;
+    padding: 1.1rem 1.4rem;
+    background-color: var(--md-code-bg-color);
+    border-bottom: 1px solid var(--md-default-fg-color--lightest);
 }
 
-.md-typeset .hero .md-button.agent-copy {
+@media screen and (max-width: 44.9375em) {
+    .md-typeset .agent-strip {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+    }
+}
+
+.md-typeset .agent-strip__read {
+    padding-left: 2rem;
+    border-left: 1px solid var(--md-default-fg-color--lightest);
+}
+
+@media screen and (max-width: 44.9375em) {
+    .md-typeset .agent-strip__read {
+        padding: 1.2rem 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--md-default-fg-color--lightest);
+    }
+}
+
+.md-typeset .agent-strip p {
+    margin: 0;
+}
+
+.md-typeset .agent-strip__title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .agent-strip__text {
+    font-size: 0.75rem;
+    margin: 0.3rem 0 0.7rem !important;
+}
+
+/* The agent half is for machines, so it stays quiet for human readers:
+   smaller, muted type that doesn't compete with the setup button. */
+.md-typeset .agent-strip__read .agent-strip__title {
+    font-size: 0.6rem;
+}
+
+.md-typeset .agent-strip__read .agent-strip__text {
+    font-size: 0.65rem;
+    line-height: 1.5;
+    margin-bottom: 0 !important;
+    color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .agent-strip__read a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--md-default-fg-color--lighter);
+}
+
+.md-typeset .agent-strip__read a:hover {
+    color: var(--md-accent-fg-color);
+}
+
+.md-typeset .agent-strip .md-button.agent-copy {
     display: inline-flex;
     align-items: center;
     gap: 0.5em;
     margin: 0;
     padding: 0.45em 1.1em;
     border-radius: 999px;
-    border-color: rgba(255, 255, 255, 0.25);
-    color: var(--md-primary-bg-color);
+    font-size: 0.75rem;
     font-weight: 500;
     cursor: copy;
 }
 
-.md-typeset .hero .md-button.agent-copy:hover {
-    border-color: var(--md-accent-fg-color);
-    background-color: transparent;
-}
-
-.md-typeset .hero .agent-copy .twemoji:first-child {
+.md-typeset .agent-strip .agent-copy .twemoji:first-child {
     color: var(--md-accent-fg-color);
 }
 
 .agent-line {
     display: flex;
-    justify-content: center;
     align-items: center;
     gap: 1rem;
     flex-wrap: wrap;
@@ -226,12 +285,12 @@
     padding: 0;
     cursor: pointer;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     color: inherit;
     opacity: 0.75;
     text-decoration: underline;
     text-underline-offset: 0.2em;
-    text-decoration-color: rgba(255, 255, 255, 0.3);
+    text-decoration-color: var(--md-default-fg-color--lighter);
 }
 
 .agent-what:hover,
@@ -239,16 +298,16 @@
     opacity: 1;
 }
 
-/* The steps panel, shown by "What it runs". Code and link colors use
+/* The steps panel, shown by "What it runs". It spans the whole strip and
+   keeps a dark terminal look in both color schemes. Code and link colors use
    Material's variables, scoped to the panel. */
-.md-typeset .hero .agent-steps {
+.md-typeset .agent-strip .agent-steps {
     --md-code-bg-color: transparent;
     --md-code-fg-color: #b4b6c2;
     --md-typeset-a-color: #e6e6ea;
-    max-width: 34rem;
-    margin: 1rem auto 0;
+    grid-column: 1 / -1;
+    margin: 1rem 0 0;
     padding: 0.2rem 1.1rem 0.4rem;
-    text-align: left;
     font-size: 0.75rem;
     color: #e6e6ea;
     background-color: #1c1d24;
@@ -275,20 +334,32 @@
     background-color: rgba(255, 255, 255, 0.08);
 }
 
-.md-typeset .hero .agent-steps p {
-    font-size: inherit;
-    max-width: none;
+.md-typeset .agent-strip .agent-steps p {
     margin: 0.8em 1.5rem 0 0;
 }
 
-.md-typeset .hero .agent-steps a {
+.md-typeset .agent-strip .agent-steps a {
     text-decoration: underline;
     text-decoration-color: rgba(255, 255, 255, 0.3);
 }
 
-.md-typeset .hero .agent-steps code {
+.md-typeset .agent-strip .agent-steps code {
     padding: 0;
     overflow-wrap: anywhere;
+}
+
+/* The homepage hides the navigation sidebar (docs/index.md), so its content
+   is much wider than on other pages. The hero and agent strip use that width,
+   but the prose after them ends where the strip's setup half ends, so the two
+   share one right edge. Code blocks and diagrams keep the full width. Only
+   the homepage has an .agent-strip, so these rules don't affect other pages.
+   The calc() mirrors the strip's grid: 1.4rem side padding, a 2rem gap, and a
+   setup column two-thirds as wide as the rest. Below the width where the strip
+   stacks into one column, the prose uses the full width. */
+@media screen and (min-width: 45em) {
+    .md-typeset .agent-strip ~ :is(p, h2, h3, ul, ol, blockquote, .admonition, details) {
+        max-width: calc(1.4rem + (100% - 4.8rem) * 2 / 3);
+    }
 }
 
 /* Code blocks marked { .wrap } wrap long lines instead of scrolling sideways:
