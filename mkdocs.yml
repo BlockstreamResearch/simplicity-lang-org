@@ -5,6 +5,8 @@ plugins:
   - search:
   - git-revision-date-localized:
   - llms-source:
+      # overrides/main.html shows its own pointer to these files on the homepage.
+      homepage_notice: false
       # Shown as a quoted line at the top of llms.txt and llms-full.txt.
       # Keep the folded (>-) style, so that it stays a single line.
       description: >-
