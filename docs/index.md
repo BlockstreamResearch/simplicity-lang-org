@@ -1,7 +1,6 @@
 ---
 title: Simplicity is a typed, combinator-based smart contract language for Bitcoin-like blockchains, with formally specified semantics and predictable execution costs.
 hide:
-  - navigation
   - toc
 ---
 

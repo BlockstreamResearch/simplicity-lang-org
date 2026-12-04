@@ -348,20 +348,6 @@
     overflow-wrap: anywhere;
 }
 
-/* The homepage hides the navigation sidebar (docs/index.md), so its content
-   is much wider than on other pages. The hero and agent strip use that width,
-   but the prose after them ends where the strip's setup half ends, so the two
-   share one right edge. Code blocks and diagrams keep the full width. Only
-   the homepage has an .agent-strip, so these rules don't affect other pages.
-   The calc() mirrors the strip's grid: 1.4rem side padding, a 2rem gap, and a
-   setup column two-thirds as wide as the rest. Below the width where the strip
-   stacks into one column, the prose uses the full width. */
-@media screen and (min-width: 45em) {
-    .md-typeset .agent-strip ~ :is(p, h2, h3, ul, ol, blockquote, .admonition, details) {
-        max-width: calc(1.4rem + (100% - 4.8rem) * 2 / 3);
-    }
-}
-
 /* Code blocks marked { .wrap } wrap long lines instead of scrolling sideways:
    the setup prompt and the agent instructions on getting-started/agent-setup. */
 .md-typeset .wrap pre > code {
