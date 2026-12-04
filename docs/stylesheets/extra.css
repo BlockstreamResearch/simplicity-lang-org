@@ -348,6 +348,19 @@
     overflow-wrap: anywhere;
 }
 
+/* The homepage hides its navigation sidebar (docs/index.md), which was empty
+   there and pushed the page off center. Keep the content column exactly as
+   wide as it is beside the sidebar (12.1rem, plus the 0.4rem of extra margin
+   Material gives content next to a sidebar), and center it instead. Only the
+   homepage has an .agent-strip. Below 76.25em Material hides the sidebar on
+   every page anyway, so nothing changes there. */
+@media screen and (min-width: 76.25em) {
+    .md-main:has(.agent-strip) .md-content {
+        max-width: calc(100% - 12.5rem);
+        margin-inline: auto;
+    }
+}
+
 /* Code blocks marked { .wrap } wrap long lines instead of scrolling sideways:
    the setup prompt and the agent instructions on getting-started/agent-setup. */
 .md-typeset .wrap pre > code {
