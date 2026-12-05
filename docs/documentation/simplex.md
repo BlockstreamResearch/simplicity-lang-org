@@ -19,7 +19,9 @@ If you installed Simplex with `simplexup`, you can rerun `simplexup` at any time
 
 ## Rust SDK
 
-Simplex includes a [Rust SDK](https://docs.rs/smplx-sdk) with modules that compile SimplicityHL [programs](../glossary.md#program), build [witnesses](../glossary.md#witness) and transactions, and execute programs locally or in on-chain transactions. Applications and integration tests can use it to construct and spend contract transactions.
+Simplex includes a Rust SDK with modules that compile SimplicityHL [programs](../glossary.md#program), build [witnesses](../glossary.md#witness) and transactions, and execute programs locally or in on-chain transactions. Applications and integration tests can use it to construct and spend contract transactions.
+
+Simplex projects depend on [`smplx-std`](https://docs.rs/smplx-std/latest/simplex/), which Rust code imports as `simplex`. It includes the SDK, the test framework and the `#[simplex::test]` attribute. Applications that don't use the test framework can depend on [`smplx-sdk`](https://docs.rs/smplx-sdk) alone. With its default `provider` feature turned off, `smplx-sdk` also builds for WebAssembly.
 
 ## Using Simplex
 
