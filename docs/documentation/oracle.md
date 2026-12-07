@@ -4,8 +4,8 @@
 
 However, contracts often refer to off-chain facts, such as a market price or whether an event has happened.
 
-* What is the price of bitcoin in dollars (on a specified exchange)?
-* What is the price of wheat in euros (on a specified market with specified delivery terms)?
+* What is the price of Bitcoin in dollars (on a specified exchange)?
+* What is the price of wheat in Euros (on a specified market with specified delivery terms)?
 * Who won the 2026 Super Bowl?
 * Did the insured party suffer a covered loss during the term of an insurance contract? If so, how large was that loss?
 
