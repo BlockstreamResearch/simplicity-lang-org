@@ -10,9 +10,62 @@ An indexer that classifies a spend by the transaction's shape, such as how many 
 
 Classify spends by something the contract constrains: the branch taken, the state transition, or the scriptPubKey hash recomputed from the contract and its expected next state. Derive the parser from the contract's own layout rather than from observed transactions, so that after a change to the contract, the parser rejects transactions it doesn't recognize instead of misclassifying them. Treat an unrecognized spend as an error, rather than letting it fall through to a default case.
 
+## Witness data the contract doesn't require
+
+A signature over the transaction's [sighash](../glossary.md#sighash), such as one checked against `jet::sig_all_hash`, commits to the transaction but not to its [witness](../glossary.md#witness). Any witness the program accepts for that transaction is valid. Whoever builds the transaction chooses which one to publish. Until the transaction confirms, anyone who relays it can also change the witness, for example by removing a signature the program doesn't need, as long as the program still accepts the result. This is witness malleability. The txid stays the same, but the wtxid changes.
+
+Software that reads the witness of a confirmed spend can rely only on what the program requires in every valid witness.
+
+### Data another party extracts
+
+Some protocols depend on a party learning a secret from the witness of a spend. In a hash-locked swap, Bob claims the [Liquid](../glossary.md#liquid) side by revealing a preimage, and Alice reads the preimage from his witness to claim the other side. The swap is atomic only if Bob can't claim without publishing the preimage.
+
+This claim path, adapted from [`htlc.simf`](https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/htlc.simf), lets a cosigner's signature stand in for the preimage. The cosigner might sign only after Bob shows it the preimage, but that check happens off-chain. Once Bob has the cosigner's signature, he can claim without publishing the preimage, and Alice can't claim her side:
+
+```simplicityhl
+// Don't use: Bob can claim without revealing the preimage.
+fn complete_spend(proof: Either<u256, Signature>, recipient_sig: Signature) {
+    let recipient_pk: Pubkey = 0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798; // 1 * G
+    checksig(recipient_pk, recipient_sig);
+    match proof {
+        Left(preimage: u256) => {
+            let expected_hash: u256 = 0x66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925;
+            assert!(jet::eq_256(sha2(preimage), expected_hash));
+        },
+        Right(cosigner_sig: Signature) => {
+            let cosigner_pk: Pubkey = 0xf9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9; // 3 * G
+            checksig(cosigner_pk, cosigner_sig);
+        },
+    }
+}
+```
+
+Require the preimage on every path that pays Bob, as `htlc.simf` does. If the cosigner has a role, such as resolving disputes, give it a separate branch whose transaction can't pay Bob the swap amount.
+
+An adaptor-signature swap has the same requirement, but for a completed signature, not a preimage. Alice gives Bob a pre-signature that he can complete only by using the secret, and Alice computes the secret from the completed signature once it's on chain. The contract is often an ordinary [multisig](../glossary.md#multisig) that doesn't mention the secret, so nothing in it shows which signature the swap depends on.
+
+!!! warning "Check every spending path against what other parties extract"
+    A threshold that lets other keys stand in for the signature that reveals the secret breaks the swap. For example, if the contract accepts any 2 of Alice, Bob, and a cosigner, Bob can claim with his own and the cosigner's signatures, and the secret never appears on chain. With all three signatures in a published witness, anyone who relays the transaction can remove Alice's. Review the contract's spending conditions against every piece of data that another party has to extract, even when the contract doesn't mention that data.
+
+### Which signers appear on chain
+
+The witness is also the public record of who approved a spend. A k-of-n contract that accepts at least k signatures lets whoever relays a spend with more than k signatures remove the extras, so the record shows whichever k signers that party chooses. That matters when anyone relies on the record, for example to pay an arbiter that took part, or to check that each party played its agreed role.
+
+Require exactly k signatures, as [`p2ms.simf`](https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/p2ms.simf) does:
+
+```simplicityhl
+assert!(jet::eq_8(counter3, threshold)); // not jet::le_8(threshold, counter3)
+```
+
+With exactly k, an outsider can't remove a signature or add one. Signers who hold more than k signatures on the same transaction can still choose which k to publish.
+
+### Recognizing a transaction after it confirms
+
+Because the witness can change before the transaction confirms, the version that confirms can have a different wtxid and different bytes from the one a wallet built. A wallet that looks for its transaction by wtxid or by its raw bytes may decide that the transaction failed, or that its inputs were double-spent, even though the payment went through. If it then pays again, the payment is made twice. Track transactions by txid and by the outpoints they spend.
+
 ## Unsolicited outputs at a contract's address
 
-Anyone can create outputs at a contract's [address](../glossary.md#address) at any time, in any amount. On [Liquid](../glossary.md#liquid), they can hold any [asset](../glossary.md#asset), and with an asset the sender issued for the purpose, each one costs only an ordinary transaction [fee](../glossary.md#fee). Software that finds a contract's [UTXOs](../glossary.md#utxo) by address alone sees whatever a stranger chooses to put there.
+Anyone can create outputs at a contract's [address](../glossary.md#address) at any time, in any amount. On Liquid, they can hold any [asset](../glossary.md#asset), and with an asset the sender issued for the purpose, each one costs only an ordinary transaction [fee](../glossary.md#fee). Software that finds a contract's [UTXOs](../glossary.md#utxo) by address alone sees whatever a stranger chooses to put there.
 
 An indexer, wallet, or application that tracks a contract needs to allow for this:
 
