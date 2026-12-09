@@ -24,7 +24,7 @@ For another comparison of the two environments and ecosystems, see [Artem Chysti
 | **Gas Model**         | Static resource bounds | Runtime gas estimation | Bounds (e.g. bit usage) are known at compile time, so costs are predictable. |
 | **Determinism**       | Fully deterministic | Some non-deterministic values (`block.timestamp`) | Use pre-committed data and [covenant](../glossary.md#covenant)-based enforcement. |
 | **Security Model**    | No shared state; no reentrancy | Reentrancy, shared mutable state | The UTXO model has no shared mutable state, so reentrancy doesn't apply. |
-| **Verification**      | Built-in formal verification support | Formal verification tooling exists separately from the language (e.g. Certora, KEVM) | Coq-based proofs are part of the standard Simplicity development workflow, conducted before deployment. |
+| **Verification**      | Formal semantics defined in Rocq (formerly Coq) | Formal verification tooling exists separately from the language (e.g. Certora, KEVM) | Simplicity's semantics are designed for machine-checked proofs, but tools for proving properties of individual contracts don't exist yet. See [Formal verification](formal-verification.md). |
 | **Deployment**        | Commit code hashes only | Deploy full code on-chain | Prepare full expressions off-chain; deploy only program commitments. |
 | **Data Input/Output** | All inputs explicit | Calldata, storage reads | Define inputs/outputs clearly; all data must come via inputs/UTXOs. |
 | **[Oracles](../glossary.md#oracle)** | Pre-committed or covenant-enforced | Chainlink & external calls | Use pre-signed data or UTXO conditions for oracle inputs. |
@@ -53,19 +53,13 @@ Unlike EVM contracts that can access key-value data stores to maintain state acr
 
 Simplicity operates within the Bitcoin UTXO model. In this model, small programs control funds. When you spend coins, you provide evidence ([witness](../glossary.md#witness) data) that satisfies the program guarding those funds, so the program runs without failing and the transaction is valid.
 
-### Formal verification workflow
+### Formal verification
 
-You don't perform formal proofs in Haskell or Simplicity directly. Simplicity's formal specification and verification of its core language and semantics take place in the Coq proof assistant.
+Simplicity's semantics are defined in the Rocq proof assistant, which allows machine-checked proofs about Simplicity programs. For example, a proof could show that coins can't be moved without a specific signature, or that a program stays within a memory limit. Proofs like these address a problem of blockchain smart contracts: a mistake can't be corrected once funds are committed to a contract.
 
-The proof process works as follows:
+Proving properties of real contracts isn't practical yet. There's no Rocq model of the transaction data that introspection jets read, proofs about SimplicityHL source code depend on a compiler that hasn't been verified, and there isn't a library of reusable results. See [Formal verification](formal-verification.md) for what has been verified so far and what's planned.
 
-* Simplicity's semantics have a precise mathematical model defined in Coq, which allows for rigorous proofs of correctness.
-
-* You can directly prove correctness properties about your specific smart contract written in Simplicity using formal methods within the Coq framework. This means you can formally verify every step.
-
-* This approach allows developers to create formal proofs of correctness for their smart contracts before deployment, addressing the immutability problem of blockchain smart contracts where mistakes can't be corrected once deployed. For instance, you can prove that coins can't be moved without a specific signature, or that a program won't exceed a memory threshold.
-
-* The Haskell implementation is primarily used for constructing and prototyping Simplicity programs. These programs are then the *subject* of formal proofs conducted in Coq. There is no formalized connection between the Haskell library and Simplicity's formal semantics in Coq, so the Haskell library is intended for experimental development, not production where formal proofs are critical.
+The Haskell library is used to construct and prototype Simplicity programs, and it contains the reference specification of every jet. There isn't a formal connection between the Haskell library and the Rocq semantics.
 
 ### Higher-level language abstractions
 
@@ -87,7 +81,7 @@ The longer-term goal is for developers to write contracts in various higher-leve
 
 * Jets solve this by allowing the Simplicity interpreter to evaluate the jet either by evaluating its Simplicity specification or by using optimized machine code (often C implementations) that has the same effect.
 
-* These optimized implementations are formally proven equivalent to their Simplicity specifications in Coq. For example, the SHA-256 compression function and libsecp256k1 elliptic curve operations have been reimplemented and formally verified in Simplicity.
+* Machine-checked proofs show that the C implementations of the jets match their specifications, with some conditions and one known mismatch. These proofs haven't been reviewed or merged yet; see [Formal verification](formal-verification.md) for details.
 
 * This approach opens a clear path for introducing new features and optimizations without constant soft forks. Simplicity's [catalog of jets](jets.md) includes cryptographic functions, arithmetic operations, and Bitcoin-related operations like [timelocks](../glossary.md#timelock).
 
