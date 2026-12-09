@@ -58,7 +58,7 @@ let map_either: u32 = match Left(1337) {
 };
 ```
 
-The match expression also supports further pattern matching, similar to Rust (0.5.0+).
+The match expression also supports further pattern matching, similar to Rust (SimplicityHL 0.5.0+).
 
 ```simplicityhl
 let unwrap_or_default: u32 = match Some((4, 2)) {
