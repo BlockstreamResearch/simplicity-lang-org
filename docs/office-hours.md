@@ -65,3 +65,4 @@ You can see all public Simplicity-related events in the calendar:
 * [November 17, 2026](https://youtu.be/p0P2yo2cGks)
 * [November 24, 2026](https://youtu.be/qOq5dHeFnPw) (type theory and Simplicity's design)
 * [December 1, 2026](https://youtu.be/jBIkt9_NY7w)
+* [December 8, 2026](https://youtu.be/g0xzmWPYDbw) (Simplicity object format)
