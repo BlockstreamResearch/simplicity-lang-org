@@ -59,6 +59,8 @@ In this model, the client software proposes actions, while the Simplicity progra
 
 For development purposes, you can also run a Simplicity program locally with `hal-simplicity simplicity pset run` after building a [PSET](../glossary.md#pset) representing the overall transaction within which the program will run. This simulates the Simplicity logic that a node would follow, although nodes can also reject transactions for various other reasons, such as if the input UTXO has already been spent, if sufficient [fees](../glossary.md#fee) aren't paid with the transaction, or if spending conditions applicable to some other referenced UTXO aren't satisfied.
 
+In a [Simplex](simplex.md) project, `simplex test -vv` displays a trace of each Simplicity program that runs during the project's Rust [integration tests](simplex.md#creating-tests). The tests build and spend the transactions themselves, so you trace a transaction by writing a test that exercises it, starting from the test that `simplex init` creates.
+
 Below, this document presents several examples of applications of SimplicityHL and describes how the contracts they implement must be "driven" by some kind of end-user software generating and submitting appropriate transactions.
 
 ## Distinctive features of Simplicity and its environment

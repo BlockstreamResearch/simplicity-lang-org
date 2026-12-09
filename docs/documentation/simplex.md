@@ -73,7 +73,7 @@ fn test_name(context: simplex::TestContext) {
 
 ### Running tests
 
-Run `simplex test` to execute your complete integration test suite against a local `elementsd`. Adding `-v` will display verbose output from the tests.
+Run `simplex test` to execute your complete integration test suite against a local `elementsd`. Add `-v` to also display the values from `dbg!` calls in your SimplicityHL programs, along with warnings. Add `-vv` to display those plus a trace of each jet call that your programs make, with its arguments and result (or `[failed]`), and each program's cost and size.
 
 Pass one or more names to run only tests whose names match. Use `--target <name>` to run the tests in one file, where `<name>` is the file name in `tests/` without `.rs`.
 
