@@ -7,6 +7,6 @@ These pages describe mistakes to avoid when writing [SimplicityHL](../glossary.m
 * [State and concurrency](pitfalls-state.md): contention for a shared [UTXO](../glossary.md#utxo), writing state the same way it's checked, and keeping assets with a contract through state updates.
 * [Composability](pitfalls-composability.md): several contracts, or several copies of one contract, in the same [transaction](../glossary.md#transaction).
 * [Other contract pitfalls](pitfalls-other.md): [witness](../glossary.md#witness) swiping, comparison and arithmetic [jets](../glossary.md#jet), assets stuck in a contract, and checks before deploying.
-* [Off-chain software](pitfalls-offchain.md): what indexers, wallets, and applications can rely on.
+* [Off-chain software](pitfalls-offchain.md): what indexers, wallets, and applications can rely on, in a transaction's fields and in its witness.
 
 Timelock pitfalls, including the deprecated relative timelock jets, are covered on the [Timelocks](timelocks.md) page.
