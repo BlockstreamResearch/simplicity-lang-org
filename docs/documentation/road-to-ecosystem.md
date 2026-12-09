@@ -14,7 +14,7 @@ The best available approach is to help the user understand what a transaction do
 
 This document is built around a simple motto:
 
-> I understand for what I am paying.
+> I understand what I am paying for.
 
 ## The Tree
 
@@ -32,12 +32,12 @@ flowchart TD
     subgraph Horizontal_Sentence [" "]
         direction LR
         I((I)) -- "I (the user)" --- Wallet["<b>Wallet</b>"]
-        Wallet --- Core["<b>[ I understand for what I am paying ]</b>"]
+        Wallet --- Core["<b>[ I understand what I am paying for ]</b>"]
         Core -- "understand" --- Explanation["<b>Explanation</b>"]
     end
 
     %% Vertical cross-axis connections
-    Protocols -- "for what" --- Core
+    Protocols -- "what … for" --- Core
     Core -- "am paying" --- TxFlow
 
     %% Attach the collapsed sub-trees below the horizontal nodes
@@ -187,7 +187,7 @@ The standards define how those two parties communicate without destroying privac
 
 The phrase:
 
-> for what
+> what … for
 
 points to the reason the user is paying.
 
@@ -317,7 +317,7 @@ Clear signing connects these layers to the motto.
 * Wallet UI
     * Asks the user for approval
 * User
-    * Understands for what they're paying
+    * Understands what they're paying for
 
 Without clear signing, the ecosystem becomes unsafe.
 The user may technically approve a transaction, but they don't know what they approved.
@@ -328,7 +328,7 @@ With clear signing, the wallet becomes an interpreter between complex protocol l
 
 This document started with a simple motto:
 
-> I understand for what I am paying.
+> I understand what I am paying for.
 
 This motto provides the structure of the ecosystem.
 
@@ -336,7 +336,7 @@ The "I" is represented by the wallet: the user's agent, keeper of funds, balance
 
 The "understand" part is represented by clear signing: the procedure that allows the wallet to parse, validate, and explain a transaction before the user signs.
 
-The "for what" part is represented by third-party protocols: payments, lending, options, savings, insurance, DEXs, tokenization, and other applications that can be built with Simplicity.
+The "what … for" part is represented by third-party protocols: payments, lending, options, savings, insurance, DEXs, tokenization, and other applications that can be built with Simplicity.
 
 The "am paying" part is represented by transaction construction, signing, and broadcast.
 
@@ -350,4 +350,4 @@ It requires more than good UI. It requires standards, registries, validation log
 
 This is the secure road to an open Simplicity ecosystem:
 
-> introduce as many verifiable checks as possible, so the wallet can explain to the user, with high confidence, for what they are paying.
+> introduce as many verifiable checks as possible, so the wallet can explain to the user, with high confidence, what they are paying for.
