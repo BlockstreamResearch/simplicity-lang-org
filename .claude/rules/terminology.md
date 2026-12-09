@@ -41,4 +41,6 @@ Figure captions (`<figcaption>`), Mermaid diagram labels and code don't count as
 
 Because the glossary link already carries the full expansion and definition, there's no need to also spell an acronym out inline before using it — the glossary link does that job. Don't re-link the same term on later uses within the same page, unless the page is very long, in which case it can be relinked on first use within each section.
 
+The glossary (`docs/glossary.md`) applies the same rule per entry rather than per page, because the glossary plugin shows each entry on its own in a mouseover preview and readers usually see one entry without the rest of the page. Within each entry, link the first use of every other term the glossary defines, even if an earlier entry already linked it. Don't link an entry's own term within that entry.
+
 Automatically generated pages, which carry a `<!-- Generated ... -->` comment under the title (such as `docs/documentation/jets.md` and `docs/documentation/stdlib.md`), are exempt from the first-use rule. Their entries come from upstream sources that can't track first uses, and readers look up single entries rather than reading from the top. On those pages, link glossary terms in the hand-written section introductions instead, at most once per term per section, and don't add links inside the generated entries.
