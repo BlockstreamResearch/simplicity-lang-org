@@ -125,7 +125,7 @@ By default, the node mines a block only when Simplex sends it a transaction, so 
 * `auto_mine = true` mines a block as soon as a transaction arrives in the mempool.
 * `block_time` mines a block whenever that many seconds pass without one. It must be a whole number of seconds, 1 or more.
 
-The `--auto-mine` and `--block-time <SECONDS>` flags of `simplex regtest` turn these on for one run. `--block-time` overrides a `block_time` set in `Simplex.toml`.
+The `--auto-mine` and `--block-time <SECONDS>` flags of `simplex regtest` turn these on for one run. `--block-time` overrides a `block_time` set in `Simplex.toml`. A `--block-time` of 0 fails with `error: invalid value '0' for '--block-time <SECONDS>': number would be zero for non-zero type`.
 
 ```toml
 [regtest]
