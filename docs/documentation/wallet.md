@@ -36,7 +36,7 @@ A sample web app built in JavaScript using LWK's WASM target to generate Simplic
 
 The main API for discovering and analyzing transactions on a blockchain, including to determine [smart contract](../glossary.md#smart-contract) state, is [Esplora](../glossary.md#esplora). You can use Blockstream's public Esplora instance or run your own [Esplora service](https://github.com/Blockstream/esplora).
 
-If you'd like to run your own Liquid Network node, you can do so with [a local instance](https://github.com/ElementsProject/elements) of [Elements](../glossary.md#elements). The local storage footprint of a Liquid [node](../glossary.md#node), as of April 2026, is about 50 gigabytes.
+If you'd like to run your own Liquid Network node, you can do so with [a local instance](https://github.com/ElementsProject/elements) of [Elements](../glossary.md#elements). The local storage footprint of a Liquid [node](../glossary.md#node), as of December 2026, is near 100 gigabytes.
 
 ## About transaction-building for interacting with Simplicity contracts
 
