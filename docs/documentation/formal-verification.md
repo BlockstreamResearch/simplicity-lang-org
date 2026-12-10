@@ -89,8 +89,7 @@ In principle, you can prove properties of a Simplicity program in Rocq today usi
 
 Properties involving signatures or hashes, such as "only the holder of this key can spend this [output](../glossary.md#output)", also depend on cryptographic assumptions. Proofs of such properties can take the form of showing that a violation would require forging a signature or finding a hash collision.
 
-!!! warning
-    The [pitfalls](pitfalls.md) pages describe common mistakes in SimplicityHL contracts, such as checking an amount without checking its [asset](../glossary.md#asset), and how to avoid them.
+The [pitfalls](pitfalls.md) pages describe common mistakes in SimplicityHL contracts, such as checking an amount without checking its [asset](../glossary.md#asset), and how to avoid them. You can consider these pitfalls during contract design and implementation, as well as a source of correctness properties that could be proven about a contract.
 
 <!-- ## Further information
 
