@@ -83,7 +83,7 @@ Options:
                                        imports   Module system syntax: 'use' imports, 'mod' modules, 'as' aliases, 'crate::' paths
                                        enums     Enum syntax: 'enum' declarations and 'EnumName::Variant' match expressions
                                        raw_hash  Raw-hash syntax: the 'raw_hash::<T>(tuple)' builtin for hashing a tuple of unsigned integers
-  -t, --target <TARGET>              Target platform for compilation: elements, or core [default: elements]
+  -t, --target <TARGET>              Target platform for compilation: elements, bitcoin, or core [default: elements]
   -h, --help                         Print help
 ```
 
@@ -91,7 +91,17 @@ Options:
 
 If the option `--json` is provided, produce JSON output instead, with the fields `program`, `cmr`, `compiler_version`, `target` (0.9.0+), `witness`, and `abi_meta`. `witness` and `abi_meta` are `null` unless `-w` or `--abi` is given. Using `--json` is recommended whenever the output of `simc` will be parsed by other programs or scripts.
 
-`--target` (0.9.0+) selects the set of [jets](../glossary.md#jet) the program can call: `elements`, the default, or `core`, which has Simplicity's core jets (such as arithmetic, hashing, and signature checks) but not any [introspection](../glossary.md#introspection) jets, such as `jet::current_index`. Different targets can produce different CMRs from the same source. An unknown target fails with an error that ends `Unknown target: <name>. Use one of: elements or core`.
+`--target` (0.9.0+) selects the set of [jets](../glossary.md#jet) the program can call:
+
+| Target | Jets |
+| --- | --- |
+| `elements` (default) | The jets of the Elements [integration](../glossary.md#integration), used on [Liquid](../glossary.md#liquid) |
+| `bitcoin` (0.10.0+) | The jets of the Bitcoin integration, used on the [Simplicity Signet](../glossary.md#signet) |
+| `core` | Simplicity's core jets (such as arithmetic, hashing, and signature checks), without any [introspection](../glossary.md#introspection) jets, such as `jet::current_index` |
+
+The `elements` and `bitcoin` jet sets differ: for example, Elements has `jet::output_amount` and Bitcoin has `jet::output_value`. A program that calls a jet the target doesn't have fails with [Jet `name` does not exist](#jet-name-does-not-exist). Different targets can produce different CMRs from the same source.
+
+An unknown target fails with an error that ends `Unknown target: <name>. Use one of: elements, bitcoin or core`. Before 0.10.0, it ends `Use one of: elements or core`.
 
 The compiled program is needed in order to derive addresses and parameters at commit-time (that is, when sending assets *to* the contract). The witness is additionally needed in order to derive addresses and parameters at redeem-time (that is, when spending assets *from* the contract). A [covenant](../glossary.md#covenant) is used in both ways at once, as it may be both the origin and the destination of assets inside the same transaction.
 
@@ -103,7 +113,9 @@ The compiled program is needed in order to derive addresses and parameters at co
 Jet `le_128` does not exist
 ```
 
-The program calls `jet::name`, and the [jets reference](jets.md) doesn't list a jet by that name. One common cause is a [standard library](stdlib.md) function called as a jet. Functions such as `le_128`, `lt_128` and `u64_to_u128` are standard library functions, not jets. Remove the `jet::` prefix, install the library, and import the function with `use`, as described in [using the library with Simplex](stdlib.md#using-the-library-in-simplicityhl-projects-with-simplex).
+The program calls `jet::name`, and the [jets reference](jets.md) doesn't list a jet by that name for the integration that `--target` selects. One common cause is a [standard library](stdlib.md) function called as a jet. Functions such as `le_128`, `lt_128` and `u64_to_u128` are standard library functions, not jets. Remove the `jet::` prefix, install the library, and import the function with `use`, as described in [using the library with Simplex](stdlib.md#using-the-library-in-simplicityhl-projects-with-simplex).
+
+Another cause is a jet that only the other integration has, such as `jet::output_amount` compiled with `--target bitcoin`. The jets reference lists each integration's jets on its **Elements** and **Bitcoin** tabs. Compile with the target for the network the program will run on, or replace the jet with that integration's equivalent, such as `jet::output_value` on Bitcoin.
 
 ## hal-simplicity
 

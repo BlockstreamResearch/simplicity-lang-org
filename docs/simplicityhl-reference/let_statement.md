@@ -65,3 +65,15 @@ The pattern `_` discards the value `3`.
 In the end, two variables are created: `x: u8 = 1` and `y: u16 = 2`.
 
 Similarly, an array can be deconstructed element by element. Each element is assigned to a variable or discarded with `_`.
+
+A tuple pattern must have exactly one element for each element of the tuple type, including elements discarded with `_`. A pattern with too few or too many elements fails to compile (0.10.0+):
+
+```simplicityhl
+let (x, y): (u8, u16, u32) = (1, 2, 3); // Error: the type has three elements
+```
+
+```text
+Expected a tuple pattern with 3 elements, found 2 elements
+```
+
+To discard the last element, write `_` for it: `let (x, y, _): (u8, u16, u32) = (1, 2, 3);`.
