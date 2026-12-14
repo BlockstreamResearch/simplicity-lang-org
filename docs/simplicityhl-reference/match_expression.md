@@ -80,6 +80,8 @@ let unwrap_or_default: u32 = match Some((4, 2)) {
 };
 ```
 
+As in a [let statement](let_statement.md#pattern-matching), a tuple pattern must have one element for each element of the tuple type. Otherwise, compilation fails with `Expected a tuple pattern with <n> elements, found <m> elements` (0.10.0+).
+
 The match arm can also contain match expressions for further deconstruction.
 For example, the sum value `x` of type `Either<u32, u32>` can be matched as either `Left(y: u32)` or `Right(z: u32)`.
 
