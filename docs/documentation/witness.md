@@ -2,11 +2,11 @@
 
 This document describes *[witnesses](../glossary.md#witness)*, which are transaction-time input data for a Simplicity [contract](../glossary.md#contract) provided by the user proposing the [transaction](../glossary.md#transaction). A witness explains what the user wants the contract to do, and convinces the contract that this action is authorized.
 
-When you spend from a Simplicity contract on the blockchain, you'll need to build and attach witness data for each transaction.
+When you spend from a Simplicity contract on the blockchain, you'll need to build and attach witness data for each input that spends an output locked by a Simplicity contract.
 
 The [execution model](execution-model.md) for Simplicity contracts allows the user who is proposing a transaction to provide input values to the contract. Each contract expects different inputs, but in general they help confirm that the proposed transaction is authorized according to the contract's rules. This is necessary because anyone can propose transactions to spend [assets](../glossary.md#asset) at any time, so a contract needs a clear way to distinguish which transactions are appropriate and which aren't.
 
-One can think of a Simplicity [program](../glossary.md#program) as a function that deterministically answers "yes" or "no" to each proposed transaction. The input data for this function will be the specific transaction details, together with some user-supplied inputs which are collectively known as a *witness*. The form of the expected witness is determined in advance by the Simplicity program, just as any function definition determines what kind of input that function expects.
+One can think of a Simplicity [program](../glossary.md#program) as a function that deterministically answers "yes" or "no" to each proposed spend of an output it locks. The input data for this function will be the specific transaction details, together with some user-supplied inputs which are collectively known as a *witness*. The form of the expected witness is determined in advance by the Simplicity program, just as any function definition determines what kind of input that function expects.
 
 The term "witness" here is adopted from its existing use in other kinds of Bitcoin transactions, and originally from a related meaning in computer science.
 
