@@ -32,7 +32,7 @@ The information available to the program to use in making that decision consists
 * details of all the [input](../glossary.md#input)s and [output](../glossary.md#output)s of the proposed transaction, and
 * [witness](../glossary.md#witness) data supplied by the creator of the transaction as input to the program.
 
-The program can directly check its own cryptographic identity by examining the input UTXO to which it was attached.
+The program can check the script hash of the UTXO it's spending (`jet::current_script_hash`), which commits to the whole Taproot output, including the program.
 
 The witness supplied as part of the transaction by its creator represents inputs meant to provide additional context for the transaction. The form of the expected witness is determined in advance by the [contract](../glossary.md#contract); a witness might include information such as
 
@@ -49,9 +49,9 @@ Because Simplicity is formally specified and fully deterministic, every node tha
 
 Simplicity programs are inherently reactive. Because they can't initiate transactions or other actions independently, they rely entirely on external client software to advance the contract state.
 
-To interact with a Simplicity contract, end-user software (such as wallets or specialized apps) must be built specifically around that individual contract. The client software acts as the active engine for the contract's passive logic by:
+To interact with a Simplicity contract, end-user software (such as wallets or specialized apps) must be built around that contract's logic. The client software acts as the active engine for the contract's passive logic by:
 
-* Transaction generation: Constructing and submitting on-chain transactions required to trigger specific contract functions.
+* Transaction generation: Constructing and submitting transactions that spend from the contract along a specific path.
 * State tracking: Monitoring on-chain data to determine which actions are valid, and, if necessary, reminding the contract of the relevant state.
 * User interface: Providing an interface to explain the current state to the user and allowing the user to make choices (like a "refund" versus "spend" action) by translating those choices into transactions.
 
@@ -65,7 +65,7 @@ Below, this document presents several examples of applications of SimplicityHL a
 
 ## Distinctive features of Simplicity and its environment
 
-Simplicity is a deterministic functional programming environment. Simplicity programs [don't have access to any form of I/O or network access](https://delvingbitcoin.org/t/delving-simplicity-part-two-side-effects/2091). They can't display a user interface, read or write files, or call network APIs. They also don't have direct access to the data of the blockchains with which they're integrated. However, Simplicity does provide programs with the ability to *introspect* the currently proposed transaction in order to find out details related to input and output asset types, amounts, and addresses. For example, a program can use [introspection](../glossary.md#introspection) to require that an asset is sent back to a copy of that same program; it does so by approving only transactions where an output with exactly the same program code receives the asset that was spent in the program's input.
+Simplicity is a deterministic functional programming environment. Simplicity programs [don't have access to any form of I/O or network access](https://delvingbitcoin.org/t/delving-simplicity-part-two-side-effects/2091). They can't display a user interface, read or write files, or call network APIs. They also don't have direct access to the data of the blockchains with which they're integrated. However, Simplicity does provide programs with the ability to *introspect* the currently proposed transaction in order to find out details such as input and output amounts and addresses, and on Liquid, their asset types. For example, a program can use [introspection](../glossary.md#introspection) to require that an asset is sent back to a copy of that same program; it does so by approving only transactions where an output with the same scriptPubKey receives the asset that was spent in the program's input.
 
 Whenever a user proposes a transaction that would spend (consume as input) an existing UTXO to which a Simplicity program is attached, the proposed transaction makes a claim that the Simplicity program authorizes that UTXO to be spent in the indicated context. Nodes then check this claim by running the program. Most, though not all, programs will check cryptographic information derived from the attached witness data, such as whether one or more digital signatures included there are valid.
 
@@ -87,11 +87,11 @@ Many computationally intensive tasks that must be performed on-chain, like crypt
 
 The functionality of three kinds of contracts is examined below in order to illustrate how Simplicity programs can make decisions in order to determine whether to approve proposed transactions.
 
-These examples don't use introspection features, so they don't demonstrate Simplicity's ability to constrain outputs' destinations. Introspection would also provide an alternative way to implement the refund path in the `htlc` contract (constraining the refund payment to be sent to the address of the original sender of an asset, by asserting that an input address and output address match); this version instead hard-codes a key that can be used to authorize refunds, sent to any chosen address.
+These examples don't constrain outputs, so they don't demonstrate Simplicity's ability to constrain outputs' destinations. Introspection would also provide an alternative way to implement the refund path in the `htlc` contract (constraining the refund payment to be sent to the address of the original sender of an asset, by hard-coding the sender's output script and requiring an output to it); this version instead hard-codes a key that can be used to authorize refunds, sent to any chosen address.
 
 ### p2ms
 
-This program, `p2ms.simf`, is taken from the SimplicityHL examples collection. An [older version of the `bash` quickstart](https://github.com/BlockstreamResearch/simplicity-lang-org/blob/82e7f3e84218d6c3dd6dbbf5f772fcd5c192baab/docs/getting-started/bash-quickstart.md) guide provides a recipe for making a [Liquid](../glossary.md#liquid) testnet transaction using this program.
+This program, `p2ms.simf`, is taken from the SimplicityHL examples collection. The [`p2ms-demo.sh`](../assets/p2ms-demo.sh) script funds and spends this program in a [Liquid](../glossary.md#liquid) testnet transaction.
 
 ```simplicityhl
 /*
@@ -149,7 +149,7 @@ This program includes three hard-coded public keys. Its logic says that any prop
 
 Since the signatures are made over the transaction data including the specific input(s) and output(s), it can be presumed that the holders of those keys agree with transferring specific assets controlled by the contract to those specific destinations.
 
-Once an asset has been sent to this contract (that is, a UTXO identifies it as a spending condition), anyone can propose a transaction that would spend that asset. The contract examines the proposed transaction and decides whether it does or doesn't contain sufficient evidence (based on the presence or absence of valid signatures provided in the witness). It then approves or rejects the transaction on that basis.
+Once an asset has been sent to this contract (that is, a UTXO identifies it as a spending condition), anyone can propose a transaction that would spend that asset. The contract examines the proposed transaction and decides whether it does or doesn't contain sufficient evidence (based on the signatures provided in the witness, each of which must be valid). It then approves or rejects the transaction on that basis.
 
 ??? "Expand for diagram"
     ```mermaid
@@ -238,7 +238,7 @@ On the other hand, if the underlying asset being transferred is still controlled
 
 In each of these cases, the appropriate party must actively make a claim by submitting a transaction and substantiating it with a [witness](../glossary.md#witness) that proves all required conditions are met. Until the appropriate party explicitly creates and submits this claiming transaction, the assets remain controlled by the contract.
 
-The contract doesn't store any kind of state to record whether one or the other path has already been taken. The reason that one path excludes the other is simply that the underlying asset will already have been spent. In this case, the blockchain's transaction validity logic forbids double-spending the same [UTXO](../glossary.md#utxo). Another way of thinking of this is that, after the asset has been claimed from the contract by someone, the contract no longer controls the disposition of that asset, and therefore it's no longer interesting or relevant whether the contract would "agree" to some other transfer. In a certain sense, Simplicity contracts don't "know" what assets they control, but that information is readily available on the blockchain for inspection by software like wallet apps.
+The contract doesn't store any kind of state to record whether one or the other path has already been taken. The reason that one path excludes the other is simply that the underlying asset will already have been spent. In this case, the blockchain's transaction validity logic forbids double-spending the same [UTXO](../glossary.md#utxo). Another way of thinking of this is that, after the asset has been claimed from the contract by someone, the contract no longer controls the disposition of that asset, and therefore it's no longer interesting or relevant whether the contract would "agree" to some other transfer. A program can inspect the asset and amount of the UTXO it's spending, but it can't see other UTXOs locked by the same program. That information is available on the blockchain for inspection by software like wallet apps.
 
 ??? "Expand for diagram"
     ```mermaid
