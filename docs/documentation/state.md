@@ -117,7 +117,7 @@ flowchart TD
     A -->|Inheritor signature<br><i>Inherit assets</i><br><b>Only for assets held over 18 days</b>| C((Inheritor's wallet))
 ```
 
-The creator is expected to periodically refresh the contract by sending the contract's assets back to the same contract (via the **hot key**). The "hot key" is restricted to authorizing this specific form of transaction: it can only authorize sending assets back to the same contract. (This restriction on the hot key's power, the fact that it can't *remove* assets from the covenant's control, is the part of this example that uses covenant logic.)
+The creator is expected to periodically refresh the contract by sending the contract's assets back to the same contract (via the **hot key**). The "hot key" is restricted to authorizing this specific form of transaction: it can only authorize sending assets back to the same contract. (This restriction on the hot key's power is the part of this example that uses covenant logic. The hot key can't send assets anywhere except back to the contract, apart from the fee, whose amount the example doesn't limit.)
 
 The creator's more secure **cold key** isn't needed routinely, but can be used to authorize arbitrary withdrawals if the contract creator no longer wishes to keep certain assets stored inside the contract.
 
@@ -332,7 +332,7 @@ A real financial application may need to include logic to enforce a variety of f
 <!-- Let's figure out a clearer way to talk about this issue, as we don't have a concrete example relevant to it here, or a description of how this situation can arise:
 * If the same contract controls several different UTXOs, it may need to enforce that *all* relevant value is transferred by certain actions, not just a portion of the value controlled by the contract.
 -->
-* The contract may need to constrain fee amounts in order to prevent parties from intentionally donating the contract's assets to miners via excessive fees. The contract may also require a party performing an update to pay the network fee. In that case, it must allow that party to provide a fee input in the transaction that covers the transaction fee, and may also allow the party to receive change from the fee input.
+* The contract may need to constrain fee amounts in order to prevent parties from intentionally donating the contract's assets as excessive fees. The contract may also require a party performing an update to pay the network fee. In that case, it must allow that party to provide a fee input in the transaction that covers the transaction fee, and may also allow the party to receive change from the fee input.
 
 ## Next steps
 
