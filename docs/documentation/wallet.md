@@ -28,7 +28,7 @@ The [Liquid Wallet Kit](https://github.com/Blockstream/lwk/) ([LWK](../glossary.
 
 You can use LWK to build a complete wallet or blockchain app that interacts with the [Liquid](../glossary.md#liquid) Network, including interfacing with Simplicity contracts. LWK can also store [private keys](../glossary.md#private-key) directly in the app, and can generate addresses from a supplied seed. LWK's Simplicity support includes higher-level abstractions for transaction building for both commit and redeem transactions.
 
-LWK can generate native apps or provide JavaScript bindings, with a WASM compile target, for building web apps.
+LWK can be used in native apps, and it provides JavaScript bindings with a WASM compile target for building web apps.
 
 A sample web app built in JavaScript using LWK's WASM target to generate Simplicity transactions is the [lending contract demo](https://demolending.distributedlab.com/). Its source code is available at [`BlockstreamResearch/simplicity-lending`](https://github.com/BlockstreamResearch/simplicity-lending).
 
@@ -42,7 +42,7 @@ If you'd like to run your own Liquid Network node, you can do so with [a local i
 
 Sending an asset to a Simplicity smart contract requires calculating the appropriate on-chain address for the contract, possibly including a [state commitment](./state.md) representing the contract's new state. This is called a *commit* transaction.
 
-Determining the appropriate address for a commit transaction may involve moderately complex logic, including [Taproot](../glossary.md#taproot) details (creating a P2TR address where the Simplicity program and state are committed in the Taproot tree). If the contract doesn't require updated state commitments, the address of a particular instance of a particular contract won't change from transaction to transaction, and so can be hard-coded or provided by an external tool. The overall form of the commit transaction looks like any other P2TR transaction; Simplicity-specific transaction-building logic may not be required.
+Determining the appropriate address for a commit transaction may involve moderately complex logic, including [Taproot](../glossary.md#taproot) details (creating a P2TR address where the Simplicity program and state are committed in the Taproot tree). If the contract doesn't require updated state commitments, the address of a particular instance of a particular contract won't change from transaction to transaction, and so can be hard-coded or provided by an external tool. The overall form of the commit transaction is an ordinary transaction that pays to a P2TR output; Simplicity-specific transaction-building logic may not be required.
 
 Claiming an asset from a [UTXO](../glossary.md#utxo) controlled by a Simplicity contract is called a *redeem* transaction. It requires building a complete transaction with witness data, control block, and possibly appropriate signatures. Simplicity-specific transaction-building logic is usually required for such a transaction.
 
@@ -54,9 +54,9 @@ If an application needs signatures from an existing wallet, a [PSET](../glossary
 
 An official wallet connection recommendation is currently in development to connect external wallets with Simplicity clients.
 
-Work on this mechanism is built on top of the Bitcoin ecosystem's existing [WalletConnect protocol](https://walletconnect.com/), including a facility for pairing an external wallet with a web application via WebSockets. This permits an existing wallet, with minimal changes, to provide signatures for transactions with Simplicity smart contracts.
+Work on this mechanism is built on top of the existing [WalletConnect protocol](https://walletconnect.com/), including a facility for pairing an external wallet with a web application via WebSockets. This permits an existing wallet, with minimal changes, to provide signatures for transactions with Simplicity smart contracts.
 
-In this model, the web application (which is developed with LWK targeting WASM) provides the main user interface for a given smart contract, including visualizing contract state and initiating actions with the contract, but users' digital assets can be held in an existing external application or device.
+In this model, the web application (for example, one built with LWK targeting WASM) provides the main user interface for a given smart contract, including visualizing contract state and initiating actions with the contract, but users' digital assets can be held in an existing external application or device.
 
 The interface is general in order to enable interoperability with any third-party wallet that supports the appropriate wallet connect extensions. However, if the wallet doesn't provide UI support for a specific contract, the web application must be trusted to accurately represent the meaning and effects of the contract state and requested signatures.
 
