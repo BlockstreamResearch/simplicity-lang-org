@@ -24,7 +24,7 @@ flowchart TD
     C -. "Cold key:<br>any time" .-> O[Benefactor's own wallet]
 ```
 
-The code (from the online [SimplicityHL examples](https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/last_will.simf)) looks like this:
+The code, adapted from the [SimplicityHL examples](https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/last_will.simf) to take its keys and timelock as parameters, looks like this:
 
 ```simplicityhl
 fn checksig(pk: Pubkey, sig: Signature) {
@@ -127,6 +127,8 @@ the numbering and silently breaks those links. -->
     Create an `.env.demo` file in the `quickstart-cli` directory, with a single line `SEED_HEX=` followed by your random seed value from the previous command.
 
     Every `last-will` command below derives its keys from this one seed, so you don't need to manage three separate seeds to play all three roles yourself. In a real deployment, these would be three unrelated seeds held on different devices.
+
+    Keep `.env.demo` unchanged until you've finished the quickstart. If the seed changes, the keys change with it, and the commands can't spend the contract you funded.
 
     ### 3. Compile the last-will contract
 
@@ -332,7 +334,7 @@ the numbering and silently breaks those links. -->
 
     There are 100,000,000 satoshis in one tLBTC. Dividing by this quantity gives the whole number of tLBTC, with the remainder being the number of satoshis left over. `printf` joins the two with `%08d`, which pads the remainder to the eight decimal places of a tLBTC amount, so 99900 satoshis becomes `0.00099900`. These calculations are performed in whole numbers, keeping the result exact down to the individual satoshi.
 
-    Build a [PSET](../glossary.md#pset) with two [outputs](../glossary.md#output): the refreshed contract, and an explicit fee. (The presence of these two outputs is what `recursive_covenant()` checks for above; the contract will reject anything else.)
+    Build a [PSET](../glossary.md#pset) with two [outputs](../glossary.md#output): the refreshed contract, and an explicit fee. (`recursive_covenant()` above requires exactly these two outputs: output 0 must pay to the same contract, and output 1 must be a fee. The contract rejects anything else.)
 
     ```bash
     PSET=$(hal-simplicity simplicity pset create \
@@ -390,7 +392,7 @@ the numbering and silently breaks those links. -->
     VALUE=$(printf '%d.%08d' "$WHOLE" "$REMAINDER")
     ```
 
-    This time, build the PSET with a [`sequence`](../documentation/timelocks.md#creating-appropriate-transactions) value declaring a relative distance of `MIN_DISTANCE_BLOCKS`:
+    This time, build the PSET with a [`sequence`](../documentation/timelocks.md#creating-appropriate-transactions) value declaring a relative distance of `MIN_DISTANCE_BLOCKS` (`hal-simplicity` 0.2.0+):
 
     ```bash
     PSET=$(hal-simplicity simplicity pset create \
