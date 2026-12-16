@@ -18,6 +18,7 @@ These are open source projects in the [Simplicity](../glossary.md#simplicity) ec
 | [LWK](https://github.com/Blockstream/LWK) | Liquid Wallet Kit (for developing applications to interact with [Liquid Network](../glossary.md#liquid) and Simplicity contracts). |
 | [Humid](https://github.com/BlockstreamResearch/humid) | Demonstration in-browser Liquid wallet with Simplicity and [`txmanifest`](../glossary.md#manifest) support. |
 | [SimplicityHL VS Code extension](https://marketplace.visualstudio.com/items?itemName=Blockstream.simplicityhl) | Visual Studio Code extension (source code in SimplicityHL repository above). |
+| [SimplicityHL JetBrains plugin](https://plugins.jetbrains.com/plugin/37392-simplicityhl) | SimplicityHL JetBrains IDE plugin |
 
 <!--
 <div class="grid cards" markdown>
