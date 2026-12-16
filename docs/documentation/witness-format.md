@@ -21,7 +21,7 @@ This witness provides two integer values, available to a SimplicityHL [program](
 Write all value expressions as JSON strings, including numeric and boolean literals (`"100"`, not `100`; `"false"`, not `false`). In an explicitly typed entry, `"value"` contains this expression as a string and `"type"` is also a string.
 
 !!! note "Explicit type annotations (optional)"
-    By default, `simc` infers types directly from your contract logic. If you want to explicitly declare or enforce a type for primitive values, tuples, arrays, built-in alias types, or sum types in your `.wit` file, you can use an explicit type annotation syntax, providing a JSON object with `"type"` and `"value"` fields:
+    By default, `simc` infers types directly from your contract logic. If you want to explicitly declare or enforce a type for primitive values, tuples, arrays, built-in alias types, `Option` or `Either` in your `.wit` file, you can use an explicit type annotation syntax, providing a JSON object with `"type"` and `"value"` fields:
 
     ```json
     {
@@ -36,9 +36,9 @@ Write all value expressions as JSON strings, including numeric and boolean liter
     }
     ```
 
-    (Note: Custom `enum` types defined in your program **can't** use explicit type annotations in a witness file; they must always be provided as bare variant strings.)
+    (Note: Custom `enum` types defined in your program **can't** use explicit type annotations in a witness file; they must always be provided as plain strings of the form `EnumName::Variant`.)
 
-A common witness type is `Signature`, which represents a [BIP 340-style digital signature](https://en.bitcoin.it/wiki/BIP_0340), the main kind of signature used in [Simplicity](../glossary.md#simplicity) programs.
+A common witness type is `Signature`, which represents a [BIP 340-style digital signature](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki), the main kind of signature used in [Simplicity](../glossary.md#simplicity) programs.
 
 ```json
 {
@@ -78,7 +78,7 @@ The compiler infers expected types directly from your SimplicityHL contract logi
 
 ### Primitive types
 
-Primitive types include unsigned integers (`u1`, `u2`, `u4`, `u8`, `u16`, `u32`, `u64`, `u128`, `u256`) and booleans (`bool`). Integers can be provided in base 10 or hexadecimal (`0x` prefix).
+Primitive types include unsigned integers (`u1`, `u2`, `u4`, `u8`, `u16`, `u32`, `u64`, `u128`, `u256`) and booleans (`bool`). Integers use the [SimplicityHL literal syntax](../simplicityhl-reference/type.md#integer-types): decimal, or `0b` or `0x` with exactly the number of digits that the type's width requires (`0x0005` for a `u16`, not `0x5`).
 
 **Contract expectation (`contract.simf`):**
 
@@ -96,7 +96,7 @@ let is_valid: bool = witness::YES_OR_NO;
 }
 ```
 
-Some alias types like `Signature` and `Pubkey` are also written as scalar strings:
+`Pubkey` (a `u256`) and `Signature` (a `[u8; 64]`) are written as full-width hex strings:
 
 **Contract expectation (`contract.simf`):**
 
@@ -114,7 +114,7 @@ let sig: Signature = witness::ALICE_SIGNATURE;
 
 ### Named enumeration types
 
-Enumeration (`enum`) types declared in your `.simf` contract represent explicit, named choices. In the `.wit` file, an enum choice is passed directly as a string matching the variant name.
+Enumeration (`enum`) types declared in your `.simf` contract represent explicit, named choices. In the `.wit` file, an enum choice is passed as a string of the form `EnumName::Variant`, the same syntax as in source code. Enums are an unstable feature, so compiling a program that uses them requires `simc -Z enums` (see [Enum types](../simplicityhl-reference/type.md#enum-types)).
 
 Enum values can be *unit variants* (simple names) or *compound variants* that carry path-specific argument data.
 
@@ -159,7 +159,7 @@ In this example, `Update` is a simple name, while `Claim` is a compound variant 
 Tuples and arrays group multiple values into a single witness item.
 
 * **Tuples `(T1, T2, ...)`:** Formatted as comma-separated values inside parentheses `(...)`.
-* **Arrays `[T; n]`:** Formatted as comma-separated values inside square brackets `[...]`.
+* **Arrays `[T; n]`:** Formatted as comma-separated values inside square brackets `[...]`. A byte array `[u8; n]` can also be written as a single full-width `0x` string, as for `Signature`.
 
 **Contract expectation (`contract.simf`):**
 
@@ -181,7 +181,7 @@ Use tuple destructuring (`let (a, b): (bool, u16) = witness::MYPAIR;`) or array 
 
 ### Tagged sum types
 
-Tagged sum types express conditional data structures that are unwrapped inside the contract using `match` statements (which explicitly handle both possibilities) or `unwrap` macros (which assert that a specific expected version is present).
+Tagged sum types express conditional data structures that are unwrapped inside the contract using [`match` expressions](../simplicityhl-reference/match_expression.md) (which explicitly handle both possibilities) or the [built-in functions](../simplicityhl-reference/builtin.md) `unwrap`, `unwrap_left` and `unwrap_right` (which assert that a specific expected version is present).
 
 * **Option types (`Option<T>`):** Represent optional witness data. Formatted as `"Some(...)"` or `"None"`.
 * **Either types (`Either<L, R>`):** Represent structural two-way choices. Formatted as `"Left(...)"` or `"Right(...)"`.
@@ -226,4 +226,4 @@ let auth: Either<Signature, (Pubkey, u32)> = witness::SIGNATURE_OR_PUBKEY_AND_AM
 
 ### More built-in types
 
-Domain-specific [alias types](../simplicityhl-reference/type_alias.md) are available for clarity, including, among others, `Pubkey`, `Signature`, and the four [timelock](../glossary.md#timelock) types `Distance`, `Duration`, `Height`, and `Time`. These names are capitalized in SimplicityHL signatures, and their parameter requirements are detailed in [the jet documentation](jets.md).
+Domain-specific [alias types](../simplicityhl-reference/type_alias.md) are available for clarity, including, among others, `Pubkey`, `Signature`, and the four [timelock](../glossary.md#timelock) types `Distance`, `Duration`, `Height`, and `Time`. Their units and meanings are explained in [Timelocks](timelocks.md).
