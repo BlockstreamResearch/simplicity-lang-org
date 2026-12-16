@@ -73,7 +73,7 @@ fn test_name(context: simplex::TestContext) {
 
 ### Running tests
 
-Run `simplex test` to execute your complete integration test suite against a local `elementsd`. Add `-v` to also display the values from `dbg!` calls in your SimplicityHL programs, along with warnings. Add `-vv` to display those plus a trace of each jet call that your programs make, with its arguments and result (or `[failed]`), and each program's cost and size.
+Run `simplex test` to execute your complete integration test suite against a local `elementsd`, along with any [unit tests](#writing-and-running-unit-tests) (0.3.1+). Add `-v` to also display the values from `dbg!` calls in your SimplicityHL programs, along with warnings. Add `-vv` to display those plus a trace of each [jet](../glossary.md#jet) call that your programs make, with its arguments and result (or `[failed]`), and each program's [cost](../glossary.md#cost) and size.
 
 Pass one or more names to run only tests whose names match. Use `--target <name>` to run the tests in one file, where `<name>` is the file name in `tests/` without `.rs`.
 
@@ -120,13 +120,98 @@ rpc_user = "user"
 rpc_password = "password"
 ```
 
+By default, the node mines a block only when Simplex sends it a transaction, so a transaction that another tool submits stays in the node's mempool. To mine those too (0.3.1+), turn on one or both of these settings under `[regtest]`:
+
+* `auto_mine = true` mines a block as soon as a transaction arrives in the mempool.
+* `block_time` mines a block whenever that many seconds pass without one. It must be a whole number of seconds, 1 or more.
+
+The `--auto-mine` and `--block-time <SECONDS>` flags of `simplex regtest` turn these on for one run. `--block-time` overrides a `block_time` set in `Simplex.toml`. A `--block-time` of 0 fails with `error: invalid value '0' for '--block-time <SECONDS>': number would be zero for non-zero type`.
+
+```toml
+[regtest]
+auto_mine = true
+block_time = 60
+```
+
+With mining turned on, `simplex regtest` adds `Mining: as soon as transactions arrive`, `Mining: every <seconds> seconds without a block`, or both, to the values it prints at startup. It then prints `Mined block <height> (<count> transaction(s))` for each block it mines. If a mining attempt fails, for example while the node is busy, it prints `Mining failed: <error>` and tries again a second later.
+
 At startup, `simplex regtest` sends [regtest](../glossary.md#regtest) coins to the wallet derived from the `mnemonic` under `[regtest]`. The tests sign with the wallet derived from the `mnemonic` under `[test]`. Both settings default to the same phrase, so if you change one, change the other to match.
+
+### Writing and running unit tests
+
+Simplex (0.3.1+) can also run *unit tests*, which run one SimplicityHL program with witness values that you choose and check whether the program accepts them. Unit tests run entirely locally and don't start or contact `elementsd`.
+
+To test a function from a module, which doesn't produce [artifacts](#building-artifacts) by itself, write a *mock*: a small program whose `main` calls the function. In the `my_contract` project created above, save this module as `simf/math.simf`:
+
+```simplicityhl
+pub fn safe_add(a: u32, b: u32) -> u32 {
+    let (carry, sum): (bool, u32) = jet::add_32(a, b);
+    assert!(jet::eq_1(<bool>::into(carry), 0));
+
+    sum
+}
+```
+
+Save this mock, which checks the function's result against the witness value `SUM`, as `simf/mocks/safe_add.simf`:
+
+```simplicityhl
+use crate::math::safe_add;
+
+fn main() {
+    let sum: u32 = safe_add(witness::A, witness::B);
+    assert!(jet::eq_32(sum, witness::SUM));
+}
+```
+
+Run `simplex build`, which generates the mock's artifacts in the `mocks` module, then save this test as `tests/safe_add_unit.rs`:
+
+```rust
+use simplex::{Rejection, TestContext, UnitMode};
+
+use simplex_my_contract::artifacts::mocks::safe_add::SafeAddProgram;
+use simplex_my_contract::artifacts::mocks::safe_add::derived_safe_add::{SafeAddArguments, SafeAddWitness};
+
+#[simplex::unit]
+fn safe_add_test(context: TestContext<UnitMode>) {
+    let program = SafeAddProgram::new(SafeAddArguments::default());
+
+    context.accepts(&program, SafeAddWitness { a: 1, b: 2, sum: 3 });
+    context.rejects_with(&program, SafeAddWitness { a: 1, b: 2, sum: 4 }, Rejection::Assertion);
+
+    // The addition overflows, so `safe_add` fails before `main` checks the sum.
+    context.rejects_with(&program, SafeAddWitness { a: u32::MAX, b: 1, sum: 0 }, Rejection::Assertion);
+}
+```
+
+A unit test is marked `#[simplex::unit]` and receives a `TestContext<UnitMode>`. `context.run(program, witness)` executes the program on a transaction that spends one [UTXO](../glossary.md#utxo) locked by the program, with no other [inputs](../glossary.md#input) or [outputs](../glossary.md#output). It returns `Outcome::Accepted`, or `Outcome::Rejected` with one of these reasons:
+
+| `Rejection` | Printed as | Cause |
+| --- | --- | --- |
+| `Assertion` | `assertion` | A jet failed, for example in `assert!`. |
+| `Panic` | `panic` | The program reached `panic!`. |
+| `Unwrap` | `unwrap` | The program reached a [pruned](../glossary.md#pruning) branch, for example by calling `unwrap` on `None`. |
+| `Resource` | `resource limit` | The program exceeded a Bit Machine limit. |
+| `Budget` | `witness budget` | The program costs more than its witness pays for. |
+
+These methods call `run` and make the test fail unless the outcome matches:
+
+| Method | Passes when the program | Failure message |
+| --- | --- | --- |
+| `accepts` | accepts | `expected accepted, got rejected (<reason>)` |
+| `rejects` | rejects for any reason | `expected rejected, got accepted` |
+| `rejects_with` | rejects for the given reason | `expected rejected (<reason>), got <outcome>` |
+
+To test a program that inspects the spending transaction, such as one that verifies a signature, build a `FinalTransaction` and call `context.run_in(&transaction, index)`. The input at `index` must spend a UTXO locked by the program, such as `UTXO::explicit(OutPoint::default(), program.get_script_pubkey(network), 0, network.policy_asset())`, where `network` is `context.get_network()`. `run_in` signs the transaction with the default signer, replacing each `ProgramSignature` witness value with a valid signature. It then returns the outcome of the program that spends input `index`. `run_in_signed_by` signs with a signer you choose, such as one from `context.random_signer()`. [`examples/basic/tests/basic_unit.rs`](https://github.com/BlockstreamResearch/smplx/blob/master/examples/basic/tests/basic_unit.rs) tests a signature check this way.
+
+Some failures are in the test rather than in the program, such as a witness that doesn't match the program's witness types, or an input that doesn't spend the program's UTXO. Then `run` and `run_in` return an error instead of an outcome, and `accepts`, `rejects` and `rejects_with` fail the test with that error. Its message starts with `The test setup is broken:`, followed by the cause, such as `witness does not fit the program: <error>` or `transaction does not fit the program: <error>`. Fix the test's arguments, witness or transaction.
+
+Run `simplex test --unit` to execute only the unit tests. The example passes when the output lists `safe_add_test__smplx_unit` as `PASS` and the summary reports no failures. Plain `simplex test` runs the unit tests along with the integration tests, including the starter `tests/p2pk_test.rs`, whose template test fails with `not yet implemented` until you fill it in. `--unit` can't be combined with `--fuzz` or `--no-simplex`.
 
 ### Writing and running fuzz tests
 
-Simplex (0.1.0+) can also run *fuzz tests*, which check a contract's logic and invariants against many randomly generated inputs instead of one hand-built transaction. Fuzz tests run entirely locally and don't start or contact `elementsd`. Simplex itself runs the contract internally in a [Simplicity](../glossary.md#simplicity) bit machine environment.
+Simplex (0.1.0+) can also run *fuzz tests*, which check a contract's logic and invariants against many randomly generated inputs instead of one hand-built transaction. Fuzz tests run entirely locally and don't start or contact `elementsd`. Simplex itself runs the contract internally in a [Simplicity](../glossary.md#simplicity) Bit Machine environment.
 
-A fuzz test is marked `#[simplex::fuzz]`, receives a `TestContext<FuzzMode>`, and runs a fuzz engine on a *scenario*: a template transaction together with the contracts that spend its [inputs](../glossary.md#input) or lock its [outputs](../glossary.md#output). This test fuzzes the starter project's pay-to-public-key contract, which spends input 0 (0.2.0+). Build the [starter project's artifacts](#building-artifacts), then save this test as `tests/p2pk_fuzz.rs` in the `my_contract` project created above:
+A fuzz test is marked `#[simplex::fuzz]`, receives a `TestContext<FuzzMode>`, and runs a fuzz engine on a *scenario*: a template transaction together with the contracts that spend its inputs or lock its outputs. This test fuzzes the starter project's pay-to-public-key contract, which spends input 0 (0.2.0+). Build the [starter project's artifacts](#building-artifacts), then save this test as `tests/p2pk_fuzz.rs` in the `my_contract` project created above:
 
 ```rust
 use simplex::{FuzzMode, TestContext};
@@ -183,11 +268,11 @@ If `simfmt` isn't installed next to `simplex`, the command fails with `could not
 
 ## Examples
 
-[`BlockstreamResearch/smplx/examples`](https://github.com/BlockstreamResearch/smplx/tree/master/examples) contains sample Simplex projects demonstrating how to create integration and fuzz tests.
+[`BlockstreamResearch/smplx/examples`](https://github.com/BlockstreamResearch/smplx/tree/master/examples) contains sample Simplex projects demonstrating how to create integration, unit and fuzz tests.
 
 The current examples are:
 
-* `examples/basic` (demonstrates a pay-to-public-key contract, called `p2pk.simf`, with both integration tests and fuzz tests)
+* `examples/basic` (demonstrates a pay-to-public-key contract, called `p2pk.simf`, with integration, unit and fuzz tests; its unit tests cover a library function that verifies a signature)
 <!-- * `examples/last_will` (demonstrates a recursive covenant with a timeout-based inheritance mechanism, called `last_will.simf`) -->
 
 Each has a `README.md` file describing the project and how to invoke its Simplex test suite.
