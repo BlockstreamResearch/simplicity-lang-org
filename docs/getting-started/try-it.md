@@ -4,7 +4,7 @@ description: Run SimplicityHL in your browser, with nothing to install.
 ---
 
 This page compiles and runs [SimplicityHL](../glossary.md#simplicityhl) directly in your browser, using
-the same compiler and [Simplicity](../glossary.md#simplicity) bit machine used on-chain. Nothing
+the SimplicityHL compiler and a [Simplicity](../glossary.md#simplicity) interpreter compiled to WebAssembly. Nothing
 you type here is sent to a server or to the blockchain. The compiler
 is downloaded on the first Run; after that, each Run is immediate.
 
@@ -65,10 +65,9 @@ fn main() {
 
 This runs against a placeholder transaction with a single input, so it prints
 `jet::current_index(): 0` and `jet::num_inputs(): 1`. Run against a real
-transaction, these jets return the transaction's actual values; the Quickstart linked
-below does this against a live [Liquid](../glossary.md#liquid) testnet transaction.
+transaction, these jets return the transaction's actual values.
 
 ## Where to go next
 
-- **Quickstart:** the [Quickstart tutorial](quickstart.md) compiles a "last will" [contract](../glossary.md#contract), sends test Liquid bitcoin (tLBTC) to it, and spends it in a transaction on Liquid testnet.
+- **Quickstart:** the [Quickstart tutorial](quickstart.md) compiles a "last will" [contract](../glossary.md#contract), sends test Liquid bitcoin (tLBTC) to it, and spends it in a transaction on [Liquid](../glossary.md#liquid) testnet.
 - **Use cases:** [applications built with Simplicity](../use-cases/index.md).
