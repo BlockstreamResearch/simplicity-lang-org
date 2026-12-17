@@ -34,16 +34,33 @@ The information available to the program to use in making that decision consists
 
 The program can check the script hash of the UTXO it's spending (`jet::current_script_hash`), which commits to the whole Taproot output, including the program.
 
-The witness supplied as part of the transaction by its creator represents inputs meant to provide additional context for the transaction. The form of the expected witness is determined in advance by the [contract](../glossary.md#contract); a witness might include information such as
-
-* choices among different options or contract features (for example, which of several possible actions the transaction is requesting to take)
-* values of specific parameters (for example, an amount)
-* asserted state from parties' prior interactions with the contract (see [State Management in SimplicityHL](state.md) for more details)
-* digital signatures from parties approving the contract or confirming other relevant statements (for example, a party's signatures approving the exercise of some ability under the contract, or an [oracle](../glossary.md#oracle)'s signature asserting the truth of some off-chain fact such as a market price or whether a specific event has occurred)
-
-The [Witnesses in SimplicityHL development](witness.md) document explains the concept in more detail; the [`.wit` file reference](witness-format.md) talks about the practical mechanics of creating one.
+The creator of the transaction supplies the witness, whose form the [contract](../glossary.md#contract) determines in advance. [Witnesses in SimplicityHL development](witness.md) explains what a witness can contain, and the [`.wit` file reference](witness-format.md) explains how to create one.
 
 Because Simplicity is formally specified and fully deterministic, every node that examines that transaction will come to exactly the same conclusion about what the result of running the Simplicity program was, without ambiguity.
+
+??? note "Sequence diagrams: how a node handles a valid and an invalid spend"
+    ```mermaid
+    sequenceDiagram
+        participant wallet as User wallet
+        participant node as Node
+        participant impl as Simplicity implementation in the node
+        wallet->>node: Transaction spending UTXO Y, locked by program P, to address Z, with witness W
+        node->>impl: Run program P on this transaction with witness W
+        impl->>node: Success
+        Note over node: Accepts the transaction into its mempool and relays it
+        node->>wallet: Transaction accepted
+    ```
+
+    ```mermaid
+    sequenceDiagram
+        participant wallet as User wallet
+        participant node as Node
+        participant impl as Simplicity implementation in the node
+        wallet->>node: Transaction spending UTXO Y, locked by program P, to address Z, with witness W
+        node->>impl: Run program P on this transaction with witness W
+        impl->>node: Failure
+        node->>wallet: Transaction rejected
+    ```
 
 ## How Simplicity programs are triggered
 
@@ -265,6 +282,8 @@ A prediction market contract provides an example of how Simplicity contract upda
 
 A typical prediction market issues pairs of tokens called YES and NO with respect to a specific question. The market has functionality that tends to ensure that the YES and NO prices remain consistent with one another.
 
+The contract holds an on-chain collateral asset, such as USDt. The descriptions below use dollars informally, so "$1" means one unit of that asset.
+
 The implementing contract usually provides the following actions:
 
 * Issue pair: lock $1 with the contract; receive new YES and NO tokens
@@ -277,29 +296,3 @@ Users can also directly trade YES and NO tokens with one another, allowing their
 At least the final three actions will likely need to be provided by different code paths of the same program, because they all need to be able to release (authorize spending of) some $1 of locked value, and assets controlled by the prediction market ought to be fungible.
 
 If the underlying question resolves as YES, the YES token will typically be worth one currency unit (such as $1), while the NO token won't be redeemable for any value. Conversely, if the underlying question resolves as NO, the NO token will be redeemable for $1 and the YES token won't be redeemable. When the question resolves (by the issuance of a signed oracle statement indicating which side has won), each "winner" holding a token for the successful position on the question must individually claim a reward by explicitly submitting a transaction that claims $1 from the contract in exchange for consuming a token. Therefore, all of the winners need to have, and use, software capable of formulating this claim transaction in order to receive any benefit from their successful bets in the market. In the absence of a specific claim transaction, the contract doesn't have any inherent notion of who the winners are or the fact that they have won or are entitled to anything. Some implementations may not even "remember" which side has won, and have to be reminded by resubmitting the oracle statement together with each successive claim.
-
-??? "Expand for diagrams"
-    ```mermaid
-    sequenceDiagram
-        participant wallet as User wallet
-        participant node as Node
-        participant impl as Node's Simplicity implementation
-        participant mempool as Mempool
-        wallet->>node: New tx spending assets from UTXO Y to address Z, witness W
-        node->>impl: Run program P with UTXO Y to address Z, witness W
-        impl->>node: Success
-        node->>mempool: This tx is valid, can relay it or include it in a block
-        node->>wallet: Your tx is valid
-    ```
-
-    ```mermaid
-    sequenceDiagram
-        participant wallet as User wallet
-        participant node as Node
-        participant impl as Node's Simplicity implementation
-        participant mempool as Mempool
-        wallet->>node: New tx spending assets from UTXO Y to address Z, witness W
-        node->>impl: Run program P with UTXO Y to address Z, witness W
-        impl->>node: Failure
-        node->>wallet: Your tx is invalid
-    ```
