@@ -21,7 +21,7 @@ This witness provides two integer values, available to a SimplicityHL [program](
 Write all value expressions as JSON strings, including numeric and boolean literals (`"100"`, not `100`; `"false"`, not `false`). In an explicitly typed entry, `"value"` contains this expression as a string and `"type"` is also a string.
 
 !!! note "Explicit type annotations (optional)"
-    By default, `simc` infers types directly from your contract logic. If you want to explicitly declare or enforce a type for primitive values, tuples, arrays, built-in alias types, `Option` or `Either` in your `.wit` file, you can use an explicit type annotation syntax, providing a JSON object with `"type"` and `"value"` fields:
+    If you want to explicitly declare or enforce a type for primitive values, tuples, arrays, built-in alias types, `Option` or `Either` in your `.wit` file, you can use an explicit type annotation syntax, providing a JSON object with `"type"` and `"value"` fields:
 
     ```json
     {
@@ -35,8 +35,6 @@ Write all value expressions as JSON strings, including numeric and boolean liter
         }
     }
     ```
-
-    (Note: Custom `enum` types defined in your program **can't** use explicit type annotations in a witness file; they must always be provided as plain strings of the form `EnumName::Variant`.)
 
 A common witness type is `Signature`, which represents a [BIP 340-style digital signature](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki), the main kind of signature used in [Simplicity](../glossary.md#simplicity) programs.
 
@@ -74,7 +72,7 @@ Witness data doesn't necessarily need to be written to disk as a `.wit` file; it
 
 ## Types and formatting
 
-The compiler infers expected types directly from your SimplicityHL contract logic. The sections below describe how to format `.wit` string values for specific data literals.
+The sections below describe how to format `.wit` string values for specific data literals.
 
 ### Primitive types
 
@@ -93,22 +91,6 @@ let is_valid: bool = witness::YES_OR_NO;
 {
     "QUANTITY": "5",
     "YES_OR_NO": "true"
-}
-```
-
-`Pubkey` (a `u256`) and `Signature` (a `[u8; 64]`) are written as full-width hex strings:
-
-**Contract expectation (`contract.simf`):**
-
-```simplicityhl
-let sig: Signature = witness::ALICE_SIGNATURE;
-```
-
-**Witness file (`witness.wit`):**
-
-```json
-{
-    "ALICE_SIGNATURE": "0x7eef1115a87adc14ff7d99aea2e9501bc27f6dcc05e4720de1212732158fd94ab82f219b8f54bc07c761b38cbbafee5bd0697481ac96b819768559e31e06fe40"
 }
 ```
 
@@ -152,7 +134,7 @@ In this example, `Update` is a simple name, while `Claim` is a compound variant 
 ```
 
 !!! warning
-    Type annotations for `enum` values are forbidden inside `.wit` files. They *must* be bare value strings, and their types *must* be inferred by the compiler.
+    Type annotations for `enum` values are forbidden inside `.wit` files. They *must* be plain strings of the form `EnumName::Variant`, and the compiler infers their types.
 
 ### Compound types
 
@@ -177,7 +159,7 @@ let four_values: [u16; 4] = witness::FOUR_VALUES;
 }
 ```
 
-Use tuple destructuring (`let (a, b): (bool, u16) = witness::MYPAIR;`) or array destructuring (`let [a, b, c, d]: [u16; 4] = witness::FOUR_VALUES;`) to access tuple and array values in SimplicityHL.
+A program accesses the elements by [destructuring](../simplicityhl-reference/let_statement.md#pattern-matching).
 
 ### Tagged sum types
 
@@ -195,8 +177,6 @@ let alice_sig: Option<Signature> = witness::MAYBE_ALICE_SIG;
 let bob_sig: Option<Signature> = witness::MAYBE_BOB_SIG;
 ```
 
-(The signatures' actual presence or absence could be handled later on in the contract with `match alice_sig` and `match bob_sig` statements.)
-
 **Witness file (`witness.wit`):**
 
 ```json
@@ -207,8 +187,6 @@ let bob_sig: Option<Signature> = witness::MAYBE_BOB_SIG;
 ```
 
 #### Example: `Either<L, R>`
-
-While custom `enum` types are generally preferred for named contract actions, `Either` remains useful for generic structural branching.
 
 **Contract expectation (`contract.simf`):**
 
@@ -224,6 +202,6 @@ let auth: Either<Signature, (Pubkey, u32)> = witness::SIGNATURE_OR_PUBKEY_AND_AM
 }
 ```
 
-### More built-in types
+### Alias types
 
-Domain-specific [alias types](../simplicityhl-reference/type_alias.md) are available for clarity, including, among others, `Pubkey`, `Signature`, and the four [timelock](../glossary.md#timelock) types `Distance`, `Duration`, `Height`, and `Time`. Their units and meanings are explained in [Timelocks](timelocks.md).
+Domain-specific [alias types](../simplicityhl-reference/type_alias.md) are available for clarity, including, among others, `Pubkey`, `Signature`, and the four [timelock](../glossary.md#timelock) types `Distance`, `Duration`, `Height`, and `Time`. `Pubkey` (a `u256`) and `Signature` (a `[u8; 64]`) are written as full-width hex strings, as in the signature example at the top of this page. The timelock types' units and meanings are explained in [Timelocks](timelocks.md).
