@@ -24,13 +24,13 @@ The recommended development environment for building production applications tha
 
 ### LWK
 
-The [Liquid Wallet Kit](https://github.com/Blockstream/lwk/) ([LWK](../glossary.md#lwk)) provides higher-level functionality in Rust, with bindings also available for several other languages. Simplicity features are still being added in LWK as of April 2026, but are available as an alpha release behind the LWK compile-time feature `simplicity` (build with `cargo build --features simplicity`, `just build-bindings-lib-simplicity`, or `just python-build-bindings-simplicity`).
+The [Liquid Wallet Kit](https://github.com/Blockstream/lwk/) ([LWK](../glossary.md#lwk)) provides higher-level functionality in Rust, with bindings also available for several other languages. Simplicity features are still being added in LWK as of April 2026, but are available as an alpha release behind the LWK compile-time feature `simplicity`.
 
 You can use LWK to build a complete wallet or blockchain app that interacts with the [Liquid](../glossary.md#liquid) Network, including interfacing with Simplicity contracts. LWK can also store [private keys](../glossary.md#private-key) directly in the app, and can generate addresses from a supplied seed. LWK's Simplicity support includes higher-level abstractions for transaction building for both commit and redeem transactions.
 
 LWK can be used in native apps, and it provides JavaScript bindings with a WASM compile target for building web apps.
 
-A sample web app built in JavaScript using LWK's WASM target to generate Simplicity transactions is the [lending contract demo](https://demolending.distributedlab.com/). Its source code is available at [`BlockstreamResearch/simplicity-lending`](https://github.com/BlockstreamResearch/simplicity-lending).
+A sample web app built in JavaScript using LWK's WASM target to generate Simplicity transactions is the [lending contract demo](https://lending.blockstream.com/). Its source code is available at [`BlockstreamResearch/simplicity-lending`](https://github.com/BlockstreamResearch/simplicity-lending).
 
 ## Tooling (blockchain indexing and discovery)
 
@@ -60,4 +60,6 @@ In this model, the web application (for example, one built with LWK targeting WA
 
 The interface is general in order to enable interoperability with any third-party wallet that supports the appropriate wallet connect extensions. However, if the wallet doesn't provide UI support for a specific contract, the web application must be trusted to accurately represent the meaning and effects of the contract state and requested signatures.
 
-A proof of concept of some wallet connect mechanisms is available in the [lending contract demo](https://lending.dev.blockstream.com/). Lightly customized versions of Blockstream Jade, the Blockstream App, and other wallet applications can pair with this demo and authorize lending contract transactions on Liquid testnet, in both lender and borrower roles.
+A proof of concept of some wallet connect mechanisms is available in the lending contract demo. Lightly customized versions of Blockstream Jade, the Blockstream App, and other wallet applications can pair with this demo and authorize lending contract transactions on Liquid testnet, in both lender and borrower roles.
+
+[Build a complete application from web to wallet](../getting-started/build-end-to-end-app.md) shows these components working together, including an LWK build with Simplicity support.
