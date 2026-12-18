@@ -75,7 +75,7 @@ The longer-term goal is for developers to write contracts in various higher-leve
 
 [Jets](../glossary.md#jet) are a concept for efficiency and extensibility in Simplicity.
 
-* A jet is a single combinator that replaces a larger Simplicity expression, known as its "specification".
+* A jet is a built-in operation, implemented in native code, that a program uses as a single node. Most jets, such as arithmetic and cryptographic functions, replace a larger Simplicity expression, known as their "specification". Transaction introspection jets, such as `jet::output_amount`, are how a program reads the spending transaction, which plain Simplicity expressions can't do.
 
 * Writing operations such as SHA-256 or signature verification out of basic combinators would make programs much larger and slower to run. Jets keep them compact and cheap.
 

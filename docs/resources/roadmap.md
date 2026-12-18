@@ -1,6 +1,6 @@
 # Simplicity Roadmap
 
-For announcements on progress on this and other Simplicity and SimplicityHL work, you can join the [Simplicity Community Telegram group](https://t.me/simplicity_community).
+For announcements on progress on this and other Simplicity and SimplicityHL work, you can join the [Simplicity Community Forum](https://community.simplicity-lang.org/) or the [Simplicity Community Telegram group](https://t.me/simplicity_community).
 
 ## Upcoming SimplicityHL features
 
@@ -32,7 +32,7 @@ A future version of SimplicityHL using type theory foundations is in preparation
 
 ## Simplicity Signet
 
-The [Simplicity Signet](https://signet.simplicity-lang.org/) is a public [signet](../glossary.md#signet) (test network) that runs Bitcoin Inquisition with Simplicity enabled. It supports development with Simplicity on a Bitcoin chain without Elements extensions. Support for targeting the Signet is in progress in SimplicityHL and the other developer tools.
+The [Simplicity Signet](https://signet.simplicity-lang.org/) is a public [signet](../glossary.md#signet) (test network) that runs Bitcoin Inquisition with Simplicity enabled. It supports development with Simplicity on a Bitcoin chain without Elements extensions. SimplicityHL 0.10.0 and later compile programs for the Signet with [`simc --target bitcoin`](../documentation/toolchain.md#simc). Support for the Signet in the other developer tools is in progress.
 
 ## AMP and LWK integrations
 
