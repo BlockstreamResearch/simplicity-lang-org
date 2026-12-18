@@ -77,13 +77,11 @@ The longer-term goal is for developers to write contracts in various higher-leve
 
 * A jet is a single combinator that replaces a larger Simplicity expression, known as its "specification".
 
-* While the core Simplicity language is concise, complex programs built solely from its basic combinators could be kilobytes of code and take minutes to execute.
+* Writing operations such as SHA-256 or signature verification out of basic combinators would make programs much larger and slower to run. Jets keep them compact and cheap.
 
-* Jets solve this by allowing the Simplicity interpreter to evaluate the jet either by evaluating its Simplicity specification or by using optimized machine code (often C implementations) that has the same effect.
+* Validating nodes run each jet's native code, usually written in C, instead of its specification. Machine-checked proofs show that the C implementations of the jets match their specifications, with some conditions and one known mismatch. These proofs haven't been reviewed or merged yet; see [Formal verification](formal-verification.md) for details.
 
-* Machine-checked proofs show that the C implementations of the jets match their specifications, with some conditions and one known mismatch. These proofs haven't been reviewed or merged yet; see [Formal verification](formal-verification.md) for details.
-
-* This approach opens a clear path for introducing new features and optimizations without constant soft forks. Simplicity's [catalog of jets](jets.md) includes cryptographic functions, arithmetic operations, and Bitcoin-related operations like [timelocks](../glossary.md#timelock).
+* Because many features can be written in Simplicity itself, they don't each need a new opcode and a soft fork, as they would in Bitcoin Script. Simplicity's [catalog of jets](jets.md) includes cryptographic functions, arithmetic operations, and transaction introspection, such as checks on [timelocks](../glossary.md#timelock).
 
 ### Inputs and external data
 
