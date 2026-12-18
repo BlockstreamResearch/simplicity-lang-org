@@ -117,7 +117,7 @@ flowchart TD
     A -->|Inheritor signature<br><i>Inherit assets</i><br><b>Only for assets held over 18 days</b>| C((Inheritor's wallet))
 ```
 
-The creator is expected to periodically refresh the contract by sending the contract's assets back to the same contract (via the **hot key**). The "hot key" is restricted to authorizing this specific form of transaction: it can only authorize sending assets back to the same contract. (This restriction on the hot key's power, the fact that it can't *remove* assets from the covenant's control, is the part of this example that uses covenant logic.)
+The creator is expected to periodically refresh the contract by sending the contract's assets back to the same contract (via the **hot key**). The "hot key" is restricted to authorizing this specific form of transaction: it can only authorize sending assets back to the same contract. (This restriction on the hot key's power is the part of this example that uses covenant logic. The hot key can't send assets anywhere except back to the contract, apart from the fee, whose amount the example doesn't limit.)
 
 The creator's more secure **cold key** isn't needed routinely, but can be used to authorize arbitrary withdrawals if the contract creator no longer wishes to keep certain assets stored inside the contract.
 
@@ -155,11 +155,14 @@ The modified address is calculated by storing a 256-bit state value in [Taproot]
 
 The Rust version of this logic is found in [`state_management/bytes32_tr_storage`](https://github.com/BlockstreamResearch/simplicity-contracts/tree/main/crates/contracts/src/state_management/bytes32_tr_storage), including Rust code to build witnesses and transactions. This shows how a wallet can track and provide state back to the contract in a subsequent transaction.
 
-Currently, this allows a program, if structured as a covenant, to pass itself state updates across subsequent transactions. The state information is always represented as a single uninterpreted `u256` integer value. This is conveniently the size of the output of a SHA256 hash, so a program can choose to interpret this value as a SHA256 hash of specified data items that are provided in a witness, in a specific order. The program can then commit to specific values of these chosen data items between one transaction and the next. Alternatively, a program could interpret this `u256` value as a reference to the root of a Merkle tree.
+Currently, this allows a program, if structured as a covenant, to pass itself state updates across subsequent transactions. The state information is always represented as a single uninterpreted `u256` integer value. This is conveniently the size of the output of a SHA256 hash, so a program can choose to interpret this value as a SHA256 hash of specified data items that are provided in a witness, in a fixed order that the developer chooses and uses for both loading and storing. The program can then commit to specific values of these chosen data items between one transaction and the next. Alternatively, a program could interpret this `u256` value as a reference to the root of a Merkle tree.
 
 A discussion and demonstration of this approach took place in [the December 23, 2025 Simplicity Office Hours session](https://youtu.be/ry2wQelP8Kc).
 
 ## Example with integer counter
+
+!!! warning "Keep any state that can't be recomputed"
+    Spending a contract requires the state value committed in its address. Usually that value can be recomputed from public information, such as earlier transactions. If the initial state depends on something secret or unpredictable, such as a signature, a random value or a Merkle root over unpublished data, keep a copy when you fund the contract: without it, the UTXO can't be spent.
 
 This example contract, adapted from [`third-time.simf`](https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/third-time.simf), uses the state management mechanism described in the prior section. It enforces the saying "the third time's the charm"; it requires a series of three distinct transactions in order to perform a withdrawal.
 
@@ -171,6 +174,9 @@ This example contract, adapted from [`third-time.simf`](https://github.com/Block
     * This covenant requires three transactions in a row in order to release the
     * locked coins. It counts how many of these transactions have been seen so
     * far using the witness::STATE value.
+    *
+    * Simplified example: it doesn't check the asset type or limit the fee
+    * amount, which a real contract needs to do (see below).
     *
     * State management:
     * Computes the "State Commitment" — the expected Script PubKey (address)
@@ -322,6 +328,8 @@ flowchart TD
 
 ### Constraining state updates
 
+`load()` and `store()` check the input and the output at the same index, `jet::current_index()`. Because `update()` also requires exactly two outputs, with the fee as output 1, this example works only when the contract's UTXO is input 0. A transaction can therefore spend only one UTXO of the contract, and an extra input that pays the fee has to come after it.
+
 Contracts must include logic to ensure that only authorized parties can perform transactions that cause state updates. The contract above does this with `check_sig()`, which requires every transaction to carry an authorized party's signature.
 
 The `update()` function in this example enforces further constraints on outputs, such as constraining the total number of outputs to exactly two. The first output must be an updated version of the same contract, while the second output must be a network [fee](../glossary.md#fee) payment. Without this constraint, the updater could add an additional output that leaks contract funds to an unrelated address.
@@ -329,15 +337,10 @@ The `update()` function in this example enforces further constraints on outputs,
 A real financial application may need to include logic to enforce a variety of further constraints. For example:
 
 * The contract may be designed to deal with a specified asset, such as [Liquid](../glossary.md#liquid) bitcoin (LBTC). Since Liquid supports a variety of assets, the contract should inspect the assets being transferred to confirm that they're always of the expected kinds. In most contexts, payments shouldn't be allowed to be made with arbitrary assets.
-<!-- Let's figure out a clearer way to talk about this issue, as we don't have a concrete example relevant to it here, or a description of how this situation can arise:
-* If the same contract controls several different UTXOs, it may need to enforce that *all* relevant value is transferred by certain actions, not just a portion of the value controlled by the contract.
--->
-* The contract may need to constrain fee amounts in order to prevent parties from intentionally donating the contract's assets to miners via excessive fees. The contract may also require a party performing an update to pay the network fee. In that case, it must allow that party to provide a fee input in the transaction that covers the transaction fee, and may also allow the party to receive change from the fee input.
+* The contract may need to constrain fee amounts in order to prevent parties from intentionally donating the contract's assets as excessive fees. The contract may also require a party performing an update to pay the network fee. In that case, it must allow that party to provide a fee input in the transaction that covers the transaction fee, and may also allow the party to receive change from the fee input.
 
 ## Next steps
 
 For more about constraining output destinations in general, see [Constraining destinations](destinations.md).
 
-As noted above, a program can store multiple values by interpreting the commitment as a SHA256 hash, where the `load()` and `store()` routines verify that the hash value matches the hash calculated from all the relevant witness values. In this case, the contract developer will create a convention for exactly which values are hashed and in which order; that convention is then used whenever state is stored or loaded.
-
-[SimplicityHL](../glossary.md#simplicityhl) will have library functions reflecting the `load()` and `store()` patterns to make it easier for developers to use these mechanisms without writing boilerplate referring to the lower-level details of the cryptographic state commitment. It will also offer a reference implementation of Merkle tree creation and verification to make it easier for developers to load and store multiple values in a standardized way.
+Library functions for `load()` and `store()` and for Merkle-tree state are planned; see [State management](../resources/roadmap.md#state-management) on the roadmap.

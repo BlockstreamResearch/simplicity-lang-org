@@ -21,7 +21,7 @@ This witness provides two integer values, available to a SimplicityHL [program](
 Write all value expressions as JSON strings, including numeric and boolean literals (`"100"`, not `100`; `"false"`, not `false`). In an explicitly typed entry, `"value"` contains this expression as a string and `"type"` is also a string.
 
 !!! note "Explicit type annotations (optional)"
-    By default, `simc` infers types directly from your contract logic. If you want to explicitly declare or enforce a type for primitive values, tuples, arrays, built-in alias types, or sum types in your `.wit` file, you can use an explicit type annotation syntax, providing a JSON object with `"type"` and `"value"` fields:
+    If you want to explicitly declare or enforce a type for primitive values, tuples, arrays, built-in alias types, `Option` or `Either` in your `.wit` file, you can use an explicit type annotation syntax, providing a JSON object with `"type"` and `"value"` fields:
 
     ```json
     {
@@ -36,9 +36,7 @@ Write all value expressions as JSON strings, including numeric and boolean liter
     }
     ```
 
-    (Note: Custom `enum` types defined in your program **can't** use explicit type annotations in a witness file; they must always be provided as bare variant strings.)
-
-A common witness type is `Signature`, which represents a [BIP 340-style digital signature](https://en.bitcoin.it/wiki/BIP_0340), the main kind of signature used in [Simplicity](../glossary.md#simplicity) programs.
+A common witness type is `Signature`, which represents a [BIP 340-style digital signature](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki), the main kind of signature used in [Simplicity](../glossary.md#simplicity) programs.
 
 ```json
 {
@@ -74,11 +72,11 @@ Witness data doesn't necessarily need to be written to disk as a `.wit` file; it
 
 ## Types and formatting
 
-The compiler infers expected types directly from your SimplicityHL contract logic. The sections below describe how to format `.wit` string values for specific data literals.
+The sections below describe how to format `.wit` string values for specific data literals.
 
 ### Primitive types
 
-Primitive types include unsigned integers (`u1`, `u2`, `u4`, `u8`, `u16`, `u32`, `u64`, `u128`, `u256`) and booleans (`bool`). Integers can be provided in base 10 or hexadecimal (`0x` prefix).
+Primitive types include unsigned integers (`u1`, `u2`, `u4`, `u8`, `u16`, `u32`, `u64`, `u128`, `u256`) and booleans (`bool`). Integers use the [SimplicityHL literal syntax](../simplicityhl-reference/type.md#integer-types): decimal, or `0b` or `0x` with exactly the number of digits that the type's width requires (`0x0005` for a `u16`, not `0x5`).
 
 **Contract expectation (`contract.simf`):**
 
@@ -96,25 +94,9 @@ let is_valid: bool = witness::YES_OR_NO;
 }
 ```
 
-Some alias types like `Signature` and `Pubkey` are also written as scalar strings:
-
-**Contract expectation (`contract.simf`):**
-
-```simplicityhl
-let sig: Signature = witness::ALICE_SIGNATURE;
-```
-
-**Witness file (`witness.wit`):**
-
-```json
-{
-    "ALICE_SIGNATURE": "0x7eef1115a87adc14ff7d99aea2e9501bc27f6dcc05e4720de1212732158fd94ab82f219b8f54bc07c761b38cbbafee5bd0697481ac96b819768559e31e06fe40"
-}
-```
-
 ### Named enumeration types
 
-Enumeration (`enum`) types declared in your `.simf` contract represent explicit, named choices. In the `.wit` file, an enum choice is passed directly as a string matching the variant name.
+Enumeration (`enum`) types declared in your `.simf` contract represent explicit, named choices. In the `.wit` file, an enum choice is passed as a string of the form `EnumName::Variant`, the same syntax as in source code. Enums are an unstable feature, so compiling a program that uses them requires `simc -Z enums` (see [Enum types](../simplicityhl-reference/type.md#enum-types)).
 
 Enum values can be *unit variants* (simple names) or *compound variants* that carry path-specific argument data.
 
@@ -152,14 +134,14 @@ In this example, `Update` is a simple name, while `Claim` is a compound variant 
 ```
 
 !!! warning
-    Type annotations for `enum` values are forbidden inside `.wit` files. They *must* be bare value strings, and their types *must* be inferred by the compiler.
+    Type annotations for `enum` values are forbidden inside `.wit` files. They *must* be plain strings of the form `EnumName::Variant`, and the compiler infers their types.
 
 ### Compound types
 
 Tuples and arrays group multiple values into a single witness item.
 
 * **Tuples `(T1, T2, ...)`:** Formatted as comma-separated values inside parentheses `(...)`.
-* **Arrays `[T; n]`:** Formatted as comma-separated values inside square brackets `[...]`.
+* **Arrays `[T; n]`:** Formatted as comma-separated values inside square brackets `[...]`. A byte array `[u8; n]` can also be written as a single full-width `0x` string, as for `Signature`.
 
 **Contract expectation (`contract.simf`):**
 
@@ -177,11 +159,11 @@ let four_values: [u16; 4] = witness::FOUR_VALUES;
 }
 ```
 
-Use tuple destructuring (`let (a, b): (bool, u16) = witness::MYPAIR;`) or array destructuring (`let [a, b, c, d]: [u16; 4] = witness::FOUR_VALUES;`) to access tuple and array values in SimplicityHL.
+A program accesses the elements by [destructuring](../simplicityhl-reference/let_statement.md#pattern-matching).
 
 ### Tagged sum types
 
-Tagged sum types express conditional data structures that are unwrapped inside the contract using `match` statements (which explicitly handle both possibilities) or `unwrap` macros (which assert that a specific expected version is present).
+Tagged sum types express conditional data structures that are unwrapped inside the contract using [`match` expressions](../simplicityhl-reference/match_expression.md) (which explicitly handle both possibilities) or the [built-in functions](../simplicityhl-reference/builtin.md) `unwrap`, `unwrap_left` and `unwrap_right` (which assert that a specific expected version is present).
 
 * **Option types (`Option<T>`):** Represent optional witness data. Formatted as `"Some(...)"` or `"None"`.
 * **Either types (`Either<L, R>`):** Represent structural two-way choices. Formatted as `"Left(...)"` or `"Right(...)"`.
@@ -195,8 +177,6 @@ let alice_sig: Option<Signature> = witness::MAYBE_ALICE_SIG;
 let bob_sig: Option<Signature> = witness::MAYBE_BOB_SIG;
 ```
 
-(The signatures' actual presence or absence could be handled later on in the contract with `match alice_sig` and `match bob_sig` statements.)
-
 **Witness file (`witness.wit`):**
 
 ```json
@@ -207,8 +187,6 @@ let bob_sig: Option<Signature> = witness::MAYBE_BOB_SIG;
 ```
 
 #### Example: `Either<L, R>`
-
-While custom `enum` types are generally preferred for named contract actions, `Either` remains useful for generic structural branching.
 
 **Contract expectation (`contract.simf`):**
 
@@ -224,6 +202,6 @@ let auth: Either<Signature, (Pubkey, u32)> = witness::SIGNATURE_OR_PUBKEY_AND_AM
 }
 ```
 
-### More built-in types
+### Alias types
 
-Domain-specific [alias types](../simplicityhl-reference/type_alias.md) are available for clarity, including, among others, `Pubkey`, `Signature`, and the four [timelock](../glossary.md#timelock) types `Distance`, `Duration`, `Height`, and `Time`. These names are capitalized in SimplicityHL signatures, and their parameter requirements are detailed in [the jet documentation](jets.md).
+Domain-specific [alias types](../simplicityhl-reference/type_alias.md) are available for clarity, including, among others, `Pubkey`, `Signature`, and the four [timelock](../glossary.md#timelock) types `Distance`, `Duration`, `Height`, and `Time`. `Pubkey` (a `u256`) and `Signature` (a `[u8; 64]`) are written as full-width hex strings, as in the signature example at the top of this page. The timelock types' units and meanings are explained in [Timelocks](timelocks.md).

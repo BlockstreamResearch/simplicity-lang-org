@@ -4,23 +4,17 @@
 
 When a wallet application imports a trusted [manifest](../glossary.md#manifest) file describing a contract, the wallet application can recognize instances of the described contract on the blockchain, how to describe those details to a user, and how to build new transactions that perform actions in that contract instance.
 
-For smart contract developers, `txmanifest` provides a way to describe a contract once and achieve interoperability with a whole ecosystem of wallets.
+For smart contract developers, `txmanifest` provides a way to describe a contract once, so that any wallet that supports `txmanifest` can then use the contract.
 
-For wallet developers, `txmanifest` provides a way to add UI and transaction functionality once and achieve interoperability with a whole ecosystem of smart contracts.
+For wallet developers, `txmanifest` provides a way to add UI and transaction functionality once, so that the wallet can then use any contract that has a manifest.
 
 ## Online documentation
 
 The `txmanifest` format is a work in progress and hasn't yet been frozen as a released specification, but versions of it have been integrated with several [Liquid](../glossary.md#liquid) wallets. Detailed documentation for the `txmanifest` format is available in the [*txmanifest book*](https://stringhandler.github.io/tx_manifest_book/).
 
-## Reference implementation
-
-The [`txmanifest-wallet`](https://github.com/stringhandler/txmanifest-wallet/) project provides a reference implementation of `txmanifest` as a developer-oriented wallet application with a textual user interface.
-
-You can use `txmanifest-wallet` to debug and experiment with manifest files describing new or existing Simplicity contracts. An interactive online demonstration of this tool, with sample manifests and contracts, is available in the [txw codespace](https://github.com/codespaces/new/stringhandler/txw-codespace).
-
 ## Security considerations
 
-The `txmanifest` format doesn't include a means to confirm or verify the correctness of descriptions.
+The `txmanifest` format doesn't include a means to confirm or verify the correctness of descriptions. A manifest can be reviewed against the contract's source code; ["Checking a manifest you didn't write"](https://github.com/BlockstreamResearch/simplicity-demo/blob/master/allowance-web/EXPLANATION.md#checking-a-manifest-you-didnt-write) describes how.
 
 Trusting an inaccurate or deceptive manifest file can result in wallets misinterpreting the meaning or effect of transactions, and misdescribing them to users. This could allow users' [assets](../glossary.md#asset) to be lost or stolen because the users approve transactions with undesired or unintended effects, including transferring assets to an attacker's control.
 
@@ -28,3 +22,11 @@ For example, a manifest file could falsely state that sending an asset to a cert
 
 !!! warning
     Users and wallets must only import manifest files from appropriately trusted sources, and not automatically accept manifest files posted online or sent to them by strangers.
+
+## Reference implementation
+
+The [`txmanifest-wallet`](https://github.com/stringhandler/txmanifest-wallet/) project provides a reference implementation of `txmanifest` as a developer-oriented wallet application with a textual user interface.
+
+You can use `txmanifest-wallet` to debug and experiment with manifest files describing new or existing Simplicity contracts. An interactive online demonstration of this tool, with sample manifests and contracts, is available in the [txw codespace](https://github.com/codespaces/new/stringhandler/txw-codespace).
+
+The [*txmanifest book*](https://stringhandler.github.io/tx_manifest_book/) documents the format in detail.
