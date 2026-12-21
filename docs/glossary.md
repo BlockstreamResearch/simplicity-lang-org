@@ -15,6 +15,9 @@ In Bitcoin, there is only one asset directly tracked on the blockchain, although
 
 See also [token](./glossary.md#token).
 
+## Bit Machine
+The [abstract machine](https://en.wikipedia.org/wiki/Abstract_machine) that defines how [Simplicity](./glossary.md#simplicity) [programs](./glossary.md#program) are executed and how much memory they use. Static analysis of a program gives an upper bound on its memory and [cost](./glossary.md#cost) before it runs, so validating [nodes](./glossary.md#node) can reject a [transaction](./glossary.md#transaction) that exceeds the limits without executing it. [SimplicityHL](./glossary.md#simplicityhl) developers don't interact with the Bit Machine directly, but Simplex unit tests report a program that exceeds a Bit Machine limit as a `Resource` rejection; see [unit tests](documentation/simplex-unit-fuzz-tests.md#unit-tests). See also [formal verification](documentation/formal-verification.md).
+
 ## Bitcoin Inquisition
 A [fork of Bitcoin Core](https://github.com/bitcoin-inquisition/bitcoin) for running [signets](./glossary.md#signet) that test proposed changes to Bitcoin's consensus rules before any activation on Bitcoin mainnet. The [Simplicity Signet](./glossary.md#signet) runs a version of Bitcoin Inquisition with Simplicity enabled.
 
