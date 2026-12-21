@@ -1,13 +1,13 @@
 # Simplex
 
-Simplex is a Rust toolkit for the off-chain side of [SimplicityHL](../glossary.md#simplicityhl) [smart contracts](../glossary.md#smart-contract). A [contract](../glossary.md#contract) only states the conditions for spending an output. Using it also takes code that computes the contract's [address](../glossary.md#address), funds it, and builds, signs and broadcasts the [transactions](../glossary.md#transaction) that spend from it with a suitable [witness](../glossary.md#witness).
+Simplex is a Rust toolkit for the off-chain side of [SimplicityHL](../glossary.md#simplicityhl) [smart contracts](../glossary.md#smart-contract). A [contract](../glossary.md#contract) only states the conditions for spending an [output](../glossary.md#output). Using it also takes code that computes the contract's [address](../glossary.md#address), funds it, and builds, signs and broadcasts the [transactions](../glossary.md#transaction) that spend from it with a suitable [witness](../glossary.md#witness).
 
-Simplex has two parts. The [Rust SDK](#rust-sdk) is a library that compiles SimplicityHL [programs](../glossary.md#program), builds witnesses and transactions, runs programs locally, and submits transactions to [Liquid](../glossary.md#liquid), Liquid testnet, Bitcoin [Signet](../glossary.md#signet) or a local regtest network. Generated contract code, tests and applications all use it. The `simplex` command-line tool is for development: it creates projects, generates Rust code for each contract, and runs tests. Applications don't depend on it.
+Simplex has two parts. The [Rust SDK](#rust-sdk) is a library that compiles SimplicityHL [programs](../glossary.md#program), builds witnesses and transactions, runs programs locally, and submits transactions to [Liquid](../glossary.md#liquid), Liquid testnet, Bitcoin [Signet](../glossary.md#signet) or a local [regtest](../glossary.md#regtest) network. Generated contract code, tests and applications all use it. The `simplex` command-line tool is for development: it creates projects, generates Rust code for each contract, and runs tests. Applications don't depend on it.
 
 A project typically goes through three stages:
 
 1. Write the contract in `simf/` and run `simplex build`, which generates [artifacts](../glossary.md#artifacts): Rust code, specific to that contract, that uses the SDK to build its witnesses and spending transactions.
-2. Write tests with the artifacts and the SDK, and run `simplex test`. Integration tests confirm real transactions on a local [regtest](../glossary.md#regtest) [node](../glossary.md#node), so they don't need any testnet coins. [Unit and fuzz tests](simplex-unit-fuzz-tests.md) run programs locally without a node.
+2. Write tests with the artifacts and the SDK, and run `simplex test`. Integration tests confirm real transactions on a local regtest [node](../glossary.md#node), so they don't need any testnet coins. [Unit and fuzz tests](simplex-unit-fuzz-tests.md) run programs locally without a node.
 3. Use the same artifacts from your application to spend from the contract on a public network.
 
 ## Installing Simplex
@@ -103,13 +103,15 @@ Create `.rs` files in `tests/` containing your integration tests. Each such file
     }
     ```
 
-Target-specific types, such as `TestContext`, `FinalTransaction` and `Utxo`, come from `simplex::elements` or `simplex::bitcoin` (0.4.0+).
+Target-specific types, such as `TestContext`, `DraftTransaction` and `Utxo`, come from `simplex::elements` or `simplex::bitcoin` (0.4.0+). In 0.4.0, `DraftTransaction` is named `FinalTransaction` (renamed in 0.4.1).
 
 ### Running tests
 
 Run `simplex test` to execute your complete integration test suite against a local node, along with any [unit tests](simplex-unit-fuzz-tests.md#unit-tests) (0.3.1+). Add `-v` to also display the values from `dbg!` calls in your SimplicityHL programs, along with warnings. Add `-vv` to display those plus a trace of each [jet](../glossary.md#jet) call that your programs make, with its arguments and result (or `[failed]`), and each program's [cost](../glossary.md#cost) and size. [Fuzz tests](simplex-unit-fuzz-tests.md#fuzz-tests) run only with `simplex test --fuzz`.
 
 Pass one or more names to run only tests whose names match. Use `--target <name>` to run the tests in one file, where `<name>` is the file name in `tests/` without `.rs`. Unlike `simplex regtest --target`, this option doesn't take a network name.
+
+The `simplex` CLI must be at least as new as the project's `smplx-std` dependency. Otherwise, every test fails with ``The simplex CLI (<version>) is older than smplx-test <version>. Update the CLI with `simplexup` `` (0.4.1+), where the CLI's version reads `before 0.4.1` for an older CLI. Run `simplexup` to upgrade the CLI, or depend on the `smplx-std` version that matches it.
 
 ### Using a persistent regtest instance
 
@@ -185,6 +187,8 @@ block_time = 60
 
 With mining turned on, `simplex regtest` prints a line for each block it mines. If a mining attempt fails, for example while the node is busy, it prints `Mining failed: <error>` and tries again a second later.
 
+To test an application that reads the regtest chain through an [LWK](../glossary.md#lwk) wallet, such as a web page, have `simplex regtest` also start [Waterfalls](https://github.com/RCasatta/waterfalls) (0.4.1+), the indexer that LWK wallets query for their [UTXOs](../glossary.md#utxo). Set `waterfalls = true` under `[regtest]`, or pass `--waterfalls` for one run. `simplexup` installs Waterfalls along with Simplex. `simplex regtest` then prints a `Waterfalls: <url>` line after the [Esplora](../glossary.md#esplora) URL, on a free port unless you set `waterfalls_port`. Waterfalls sends CORS headers, so a page in a browser can query it. It only supports [Elements](../glossary.md#elements), so in a Bitcoin project `simplex regtest` fails with `Waterfalls doesn't support the bitcoin regtest`.
+
 At startup, `simplex regtest` sends regtest coins to the wallet derived from the `mnemonic` under `[regtest]`. The tests sign with the wallet derived from the `mnemonic` under `[test]`. Both settings default to the same phrase, so if you change one, change the other to match.
 
 ### Formatting SimplicityHL sources
@@ -217,13 +221,23 @@ An application that uses the [artifacts](#building-artifacts) that `simplex buil
 
 ```toml
 [dependencies]
-smplx-std = { version = "0.4.0", default-features = false }
+smplx-std = { version = "0.4.1", default-features = false }
 
 [dev-dependencies]
-smplx-std = { version = "0.4.0" }
+smplx-std = { version = "0.4.1" }
 ```
 
 An application that doesn't use generated artifacts can depend on `smplx-sdk` alone. With its default `provider` feature turned off, `smplx-sdk` also builds for WebAssembly. `smplx-std` doesn't build for WebAssembly, so a WebAssembly application can't use generated artifacts.
+
+### Setting a witness after the transaction is complete
+
+Some witnesses can only be computed once every other part of the transaction is fixed, such as a hash-based signature over the [input](../glossary.md#input)'s `sighash_all`. To spend such an input (0.4.1+), add it with `ProgramInput::with_external_witness(max_stack_bytes)`. The wallet can't run the program before the witness exists, so [fee](../glossary.md#fee) estimates count the input's witness stack as `max_stack_bytes` bytes. The bound covers the whole serialized stack, including the program, its [CMR](../glossary.md#cmr) and the control block, and can't exceed 400,000 bytes. Then complete the transaction in three calls:
+
+1. Call `Wallet::prepare`, `prepare_strict` or `prepare_strict_fee`, which complete the transaction as the matching `finalize` methods do, apart from the external witnesses, and return a `PreparedTransaction`. Its `external_inputs()` lists the index and `sighash_all` of each such input, the value that `jet::sig_all_hash()` returns in the input's program.
+2. Call `PreparedTransaction::set_witness(input_index, witness)` to set each such input's witness.
+3. Call `Wallet::finalize_prepared`, which runs each such input's program with its witness and returns the finished transaction and its fee.
+
+The `finalize` methods and `sign_tx` fail with `WalletError::MissingExternalWitness` on such an input. The [`smplx-sdk` API reference](https://docs.rs/smplx-sdk) documents the errors of each step.
 
 ## `Simplex.toml` settings
 
@@ -232,13 +246,14 @@ An application that doesn't use generated artifacts can depend on `smplx-sdk` al
 | Section | Key | Default | Purpose |
 | --- | --- | --- | --- |
 | `[project]` | `target` | `"elements"` | The chain the project targets: `"elements"` or `"bitcoin"` (0.4.0+). See [Creating a project](#creating-a-project). |
+| `[lib]` | `targets` | `["elements", "bitcoin"]` | For a SimplicityHL library, the targets it supports. A project whose target a dependency doesn't list fails to build with ``Dependency '<name>' doesn't support the project's target `<target>`, only: <targets>`` (0.4.0+). |
 | `[build]` | `src_dir` | `"simf"` | The directory that holds the project's `.simf` files. |
 | `[build]` | `simf_files` | `["**/*.simf"]` | Glob patterns, relative to `src_dir`, that select the files to build and format. |
 | `[build]` | `out_dir` | `"src/artifacts"` | The directory where `simplex build` writes [artifacts](#building-artifacts). |
-| `[build]` | `unstable_features` | `[]` | Unstable SimplicityHL features to turn on, such as `"imports"` (0.4.0+). |
+| `[build]` | `unstable_features` | `[]` | Unstable SimplicityHL features to turn on: `"imports"`, `"enums"` or `"raw_hash"` (0.4.0+). |
 | `[dependencies]` | package name | none | SimplicityHL packages that `simplex install` fetches. See [Building artifacts](#building-artifacts). |
-| `[test]` | `mnemonic` | a public test phrase | The phrase of the wallet that tests sign with. Keep it equal to `[regtest]` `mnemonic`. |
-| `[test]` | `bitcoins` | `5000` | The number of regtest coins that the test node sends to the test wallet. |
+| `[test]` | `mnemonic` | a public test phrase | The phrase of the wallet that tests sign with. See [Using a persistent regtest instance](#using-a-persistent-regtest-instance). ⚠️ Anyone can spend coins sent to the default phrase's wallet, so replace it before testing against a public network. |
+| `[test]` | `bitcoins` | `5000` | The number of regtest coins that the test node sends to the test wallet, at most `7400` on Bitcoin. |
 | `[test.esplora]` | `url`, `network` | none | An Esplora to test against instead of a node that `simplex test` starts. See [Using a persistent regtest instance](#using-a-persistent-regtest-instance). |
 | `[test.rpc]` | `url`, `username`, `password` | none | The RPC of the node behind `[test.esplora]`. |
 | `[test.fuzz]` | `cases`, `seed`, `network` | see [Fuzz tests](simplex-unit-fuzz-tests.md#fuzz-tests) | The number of cases, a fixed seed and the network of fuzz test transactions. |
@@ -246,8 +261,10 @@ An application that doesn't use generated artifacts can depend on `smplx-sdk` al
 | `[regtest]` | `bitcoins` | `5000` | The number of regtest coins that `simplex regtest` sends to that wallet, at most `7400` on Bitcoin. |
 | `[regtest]` | `rpc_port`, `esplora_port` | a free port | Fixed ports for `simplex regtest`. |
 | `[regtest]` | `rpc_user`, `rpc_password` | cookie authentication | Fixed RPC credentials, used when both are set. |
-| `[regtest]` | `auto_mine` | `false` | Mine a block as soon as a transaction arrives (0.3.1+). |
-| `[regtest]` | `block_time` | none | Mine a block after this many seconds without one (0.3.1+). |
+| `[regtest]` | `auto_mine` | `false` | Whether to mine a block as soon as a transaction arrives (0.3.1+). |
+| `[regtest]` | `block_time` | none | The number of seconds without a block after which one is mined (0.3.1+). |
+| `[regtest]` | `waterfalls` | `false` | Whether to also start Waterfalls. Elements only (0.4.1+). See [Using a persistent regtest instance](#using-a-persistent-regtest-instance). |
+| `[regtest]` | `waterfalls_port` | a free port | A fixed port for Waterfalls (0.4.1+). |
 
 ## Examples
 

@@ -207,7 +207,7 @@ A form of test network described in [BIP 325](https://github.com/bitcoin/bips/bl
 Blockstream's Simplicity compiler, which translates [SimplicityHL](./glossary.md#simplicityhl) to [Simplicity](./glossary.md#simplicity), as well as serializing [witnesses](./glossary.md#witness) for inclusion on a blockchain.
 
 ## Simplex
-A development tool for [SimplicityHL](./glossary.md#simplicityhl) projects that supports dependency management, automatic generation of Rust [artifacts](./glossary.md#artifacts) for [transaction](./glossary.md#transaction) and [witness](./glossary.md#witness) building, and integration testing via [`elementsd`](./glossary.md#elementsd).
+A development tool for [SimplicityHL](./glossary.md#simplicityhl) projects that supports dependency management, automatic generation of Rust [artifacts](./glossary.md#artifacts) for [transaction](./glossary.md#transaction) and [witness](./glossary.md#witness) building, and integration testing on a local [regtest](./glossary.md#regtest) node: [`elementsd`](./glossary.md#elementsd) for Elements projects, or `bitcoind-simplicity` for Bitcoin projects.
 
 ## Simplicity
 A financial programming language for high-assurance [smart contract](./glossary.md#smart-contract) and financial instrument development. A low-level language created by Blockstream, natively available on the [Liquid](./glossary.md#liquid) Network and on the [Simplicity Signet](./glossary.md#signet), Simplicity makes it easier and safer to write complex conditions and behaviors for automated provision of financial services.

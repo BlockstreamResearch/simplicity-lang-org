@@ -1,6 +1,6 @@
 # Simplex unit and fuzz tests
 
-[Simplex](simplex.md) runs two kinds of tests that execute [SimplicityHL](../glossary.md#simplicityhl) [programs](../glossary.md#program) locally, without starting or contacting a [node](../glossary.md#node). Unit tests check whether one program accepts [witness](../glossary.md#witness) values that you choose. Fuzz tests check a [contract](../glossary.md#contract) against many randomly generated inputs. Neither kind broadcasts any [transactions](../glossary.md#transaction) on Liquid testnet or any other network.
+[Simplex](simplex.md) runs two kinds of tests that execute [SimplicityHL](../glossary.md#simplicityhl) [programs](../glossary.md#program) locally, without starting or contacting a [node](../glossary.md#node). Unit tests check whether one program accepts [witness](../glossary.md#witness) values that you choose. Fuzz tests check a [contract](../glossary.md#contract) against many randomly generated inputs. Neither kind broadcasts any [transactions](../glossary.md#transaction) on [Liquid](../glossary.md#liquid) testnet or any other network.
 
 The examples extend the `my_contract` project from [Creating a project](simplex.md#creating-a-project). [Integration tests](simplex.md#creating-tests), which confirm real transactions on a local network, are described on the main Simplex page.
 
@@ -94,7 +94,7 @@ A unit test is marked `#[simplex::unit]` and receives a `TestContext<UnitMode>`.
 
 | `Rejection` | Printed as | Cause |
 | --- | --- | --- |
-| `Assertion` | `assertion` | A jet failed, for example in `assert!`. |
+| `Assertion` | `assertion` | A [jet](../glossary.md#jet) failed, for example in `assert!`. |
 | `Panic` | `panic` | The program reached `panic!`. |
 | `Unwrap` | `unwrap` | The program reached a [pruned](../glossary.md#pruning) branch, for example by calling `unwrap` on `None`. |
 | `Resource` | `resource limit` | The program exceeded a [Bit Machine](../glossary.md#bit-machine) limit. |
@@ -108,7 +108,7 @@ These methods call `run` and make the test fail unless the outcome matches:
 | `rejects` | rejects for any reason | `expected rejected, got accepted` |
 | `rejects_with` | rejects for the given reason | ``assertion `left == right` failed: expected rejected (<reason>), got <outcome>``, followed by the `left:` and `right:` values |
 
-To test a program that inspects the spending transaction, such as one that verifies a signature, build a `FinalTransaction` and call `context.run_in(&transaction, index)`. The input at `index` must spend a UTXO locked by the program, or `run_in` panics, such as this one, where `network` is `context.get_network()`:
+To test a program that inspects the spending transaction, such as one that verifies a signature, build a `DraftTransaction` (named `FinalTransaction` in 0.4.0) and call `context.run_in(&transaction, index)`. The input at `index` must run a program, or `run_in` panics. It must also spend a UTXO locked by that program, such as this one, where `network` is `context.get_network()`:
 
 === "Elements"
 
@@ -137,12 +137,12 @@ Run `simplex test --unit` to execute only the unit tests. The example passes whe
 
 Fuzz tests (0.2.0+) check a contract's logic and invariants against many randomly generated inputs instead of one hand-built transaction. Like unit tests, they run the contract locally in the [Simplicity](../glossary.md#simplicity) Bit Machine.
 
-A fuzz test is marked `#[simplex::fuzz]`, receives a `TestContext<FuzzMode>`, and runs a fuzz engine on a *scenario*: a template transaction together with the contracts that spend its inputs or lock its outputs. This test (0.4.0+) fuzzes the starter project's pay-to-public-key contract, which spends input 0. Build the [starter project's artifacts](simplex.md#building-artifacts), then save this test as `tests/p2pk_fuzz.rs`:
+A fuzz test is marked `#[simplex::fuzz]`, receives a `TestContext<FuzzMode>`, and runs a fuzz engine on a *scenario*: a template transaction together with the contracts that spend its inputs or lock its outputs. This test (0.4.1+) fuzzes the starter project's pay-to-public-key contract, which spends input 0. Build the [starter project's artifacts](simplex.md#building-artifacts), then save this test as `tests/p2pk_fuzz.rs`:
 
 === "Elements"
 
     ```rust
-    use simplex::elements::{FinalTransaction, FuzzMode, PartialInput, ProgramInput, Scenario, TestContext};
+    use simplex::elements::{DraftTransaction, FuzzMode, PartialInput, ProgramInput, Scenario, TestContext};
     use simplex::transaction::ProgramSignature;
 
     use simplex_my_contract::artifacts::p2pk::P2pkProgram;
@@ -156,7 +156,7 @@ A fuzz test is marked `#[simplex::fuzz]`, receives a `TestContext<FuzzMode>`, an
         let program = P2pkProgram::new(P2pkArguments { public_key }).as_ref().clone();
 
         // Ask the wallet to replace each fuzzed `SIGNATURE` with a valid signature.
-        let mut transaction = FinalTransaction::new();
+        let mut transaction = DraftTransaction::new();
         transaction.add_program_input(
             PartialInput::default(),
             ProgramInput::new(Box::new(program), P2pkWitness::default()),
@@ -177,7 +177,7 @@ A fuzz test is marked `#[simplex::fuzz]`, receives a `TestContext<FuzzMode>`, an
 === "Bitcoin"
 
     ```rust
-    use simplex::bitcoin::{FinalTransaction, FuzzMode, PartialInput, ProgramInput, Scenario, TestContext};
+    use simplex::bitcoin::{DraftTransaction, FuzzMode, PartialInput, ProgramInput, Scenario, TestContext};
     use simplex::transaction::ProgramSignature;
 
     use simplex_my_contract::artifacts::p2pk::P2pkProgram;
@@ -191,7 +191,7 @@ A fuzz test is marked `#[simplex::fuzz]`, receives a `TestContext<FuzzMode>`, an
         let program = P2pkProgram::new(P2pkArguments { public_key }).as_ref().clone();
 
         // Ask the wallet to replace each fuzzed `SIGNATURE` with a valid signature.
-        let mut transaction = FinalTransaction::new();
+        let mut transaction = DraftTransaction::new();
         transaction.add_program_input(
             PartialInput::default(),
             ProgramInput::new(Box::new(program), P2pkWitness::default()),
@@ -225,7 +225,7 @@ By default, the engine expects every spend to be accepted, and a case fails if e
 
 `Mutations::default()` changes amounts, [assets](../glossary.md#asset) ([Elements](../glossary.md#elements) only) and [timelocks](../glossary.md#timelock). Its `layout` method also changes the transaction's layout, and `everywhere` also mutates UTXOs that no contract in the scenario spends or locks.
 
-A fuzz run fails if no case is accepted, with `No case was accepted in <count> run(s), so either the spec is faulty or the covenant is unspendable.` Fix the spec, or call `allow_unspendable` if the contract is meant to reject every spend. A run also fails if the spec returns `Expect::Any` for every case. If the scenario doesn't match the contracts, the test fails with `The fuzz setup is broken, the contract was not tested:` followed by the cause. Fix the scenario's indices, arguments or witness bindings.
+A fuzz run fails if no case is accepted, with `No case was accepted in <count> run(s), so either the spec is faulty or the covenant is unspendable.` Fix the spec, or call `allow_unspendable` if the contract is meant to reject every spend. A run also fails if the spec returns `Expect::Any` for every case, with ``The spec made no prediction in <n> case(s), it returned `Expect::Any` for every run``. Return `Expect::Accept` or `Expect::Reject` for at least some cases. If the scenario doesn't match the contracts, the test fails with `The fuzz setup is broken, the contract was not tested:` followed by the cause. Fix the scenario's indices, arguments or witness bindings.
 
 The default strategy favors boundary values, such as 0 and the type's maximum, and integer literals from the contract's source code and the scenario's transaction, alongside uniformly random values. Call `random_strategy` on a contract in the scenario to draw its values uniformly at random instead, or `custom_strategy` to supply your own.
 
