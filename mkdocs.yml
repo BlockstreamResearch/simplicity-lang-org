@@ -196,6 +196,8 @@ nav:
           - Timelocks: documentation/timelocks.md
       - App Development:
           - Simplicity SDK (Simplex): documentation/simplex.md
+          - Simplex Unit and Fuzz Tests: documentation/simplex-unit-fuzz-tests.md
+          - Simplex Regtest Node: documentation/simplex-regtest.md
           - Modules and Imports: documentation/modules.md
           - Ecosystem & Wallet Integration: documentation/wallet.md
           - txmanifest: documentation/txmanifest.md

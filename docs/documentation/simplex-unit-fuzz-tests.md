@@ -2,7 +2,7 @@
 
 [Simplex](simplex.md) runs two kinds of tests that execute [SimplicityHL](../glossary.md#simplicityhl) [programs](../glossary.md#program) locally, without starting or contacting a [node](../glossary.md#node). Unit tests check whether one program accepts [witness](../glossary.md#witness) values that you choose. Fuzz tests check a [contract](../glossary.md#contract) against many randomly generated inputs. Neither kind broadcasts any [transactions](../glossary.md#transaction) on [Liquid](../glossary.md#liquid) testnet or any other network.
 
-The examples extend the `my_contract` project from [Creating a project](simplex.md#creating-a-project). [Integration tests](simplex.md#creating-tests), which confirm real transactions on a local network, are described on the main Simplex page.
+The examples extend the `my_contract` project from [Creating a project](simplex.md#creating-a-project). [Integration tests](simplex.md#creating-tests), which confirm real transactions on a local network, are described on the main Simplex page. The [`smplx-test` API reference](https://docs.rs/smplx-test/latest/smplx_test/) documents all of the test framework's types and methods, including those this page doesn't cover.
 
 ## Unit tests
 
