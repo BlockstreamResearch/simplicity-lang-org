@@ -44,7 +44,9 @@ In addition to documentation on features mentioned above, significant new and up
 
 ## Simplicity Unchained
 
-For blockchains where a native Simplicity [integration](../glossary.md#integration) isn't present, like the Bitcoin Mainnet, an [oracle](../glossary.md#oracle)-based Simplicity interpreter called Simplicity Unchained will offer Simplicity scripting support. The oracle can make statements confirming when contract conditions (expressed in Simplicity programs) have been met and thereby approve transactions permitted by those conditions. This indirectly brings the power and determinism of Simplicity scripting to other chains.
+For blockchains without a native Simplicity [integration](../glossary.md#integration), such as Bitcoin mainnet, [Simplicity Unchained](https://github.com/BlockstreamResearch/simplicity-unchained) adds Simplicity policies through a co-signing service. A contract is a [Taproot](../glossary.md#taproot) wallet whose assets the user and the service spend together. The service applies the contract's SimplicityHL policy off-chain, signing only the transactions the policy accepts. A recovery key can also spend the assets alone after a user-selected delay, without the service.
+
+Simplicity Unchained 0.2.0 supports Bitcoin mainnet and test networks, where policies use the Bitcoin [jets](../glossary.md#jet), and Liquid and Liquid testnet, where they use the Elements jets. It includes a command-line client and a Rust SDK, [`simplicity-unchained-client`](https://crates.io/crates/simplicity-unchained-client). There's currently no public co-signing service, so using Unchained requires running your own service, as noted in the repository's README.
 
 ## Oracle tools
 
