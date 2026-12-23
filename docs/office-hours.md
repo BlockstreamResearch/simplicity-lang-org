@@ -67,3 +67,4 @@ You can see all public Simplicity-related events in the calendar:
 * [December 1, 2026](https://youtu.be/jBIkt9_NY7w)
 * [December 8, 2026](https://youtu.be/g0xzmWPYDbw) (Simplicity object format)
 * [December 15, 2026](https://youtu.be/rcB8hG7jcG8) (Lean proofs for Simplicity programs)
+* [December 23, 2026](https://youtu.be/3QiNHzxaKVU) ([Jetty](https://github.com/Arvolear/jetty-wallet) post-quantum wallet; SimplicityHL compiler profiler)
