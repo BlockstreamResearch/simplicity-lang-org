@@ -15,6 +15,9 @@ In Bitcoin, there is only one asset directly tracked on the blockchain, although
 
 See also [token](./glossary.md#token).
 
+## Bit Machine
+The [abstract machine](https://en.wikipedia.org/wiki/Abstract_machine) that defines how [Simplicity](./glossary.md#simplicity) [programs](./glossary.md#program) are executed and how much memory they use. Static analysis of a program gives an upper bound on its memory and [cost](./glossary.md#cost) before it runs, so validating [nodes](./glossary.md#node) can reject a [transaction](./glossary.md#transaction) that exceeds the limits without executing it. [SimplicityHL](./glossary.md#simplicityhl) developers don't interact with the Bit Machine directly, but Simplex unit tests report a program that exceeds a Bit Machine limit as a `Resource` rejection; see [unit tests](documentation/simplex-unit-fuzz-tests.md#unit-tests). See also [formal verification](documentation/formal-verification.md).
+
 ## Bitcoin Inquisition
 A [fork of Bitcoin Core](https://github.com/bitcoin-inquisition/bitcoin) for running [signets](./glossary.md#signet) that test proposed changes to Bitcoin's consensus rules before any activation on Bitcoin mainnet. The [Simplicity Signet](./glossary.md#signet) runs a version of Bitcoin Inquisition with Simplicity enabled.
 
@@ -204,7 +207,7 @@ A form of test network described in [BIP 325](https://github.com/bitcoin/bips/bl
 Blockstream's Simplicity compiler, which translates [SimplicityHL](./glossary.md#simplicityhl) to [Simplicity](./glossary.md#simplicity), as well as serializing [witnesses](./glossary.md#witness) for inclusion on a blockchain.
 
 ## Simplex
-A development tool for [SimplicityHL](./glossary.md#simplicityhl) projects that supports dependency management, automatic generation of Rust [artifacts](./glossary.md#artifacts) for [transaction](./glossary.md#transaction) and [witness](./glossary.md#witness) building, and integration testing via [`elementsd`](./glossary.md#elementsd).
+A Rust toolkit for [SimplicityHL](./glossary.md#simplicityhl) projects. Its SDK compiles SimplicityHL [programs](./glossary.md#program), builds [witnesses](./glossary.md#witness) and [transactions](./glossary.md#transaction), and submits them to [Liquid](./glossary.md#liquid), Liquid testnet, Bitcoin [Signet](./glossary.md#signet) or a local [regtest](./glossary.md#regtest) network, for use in applications and tests. Its `simplex` command-line tool creates projects, manages dependencies, generates Rust [artifacts](./glossary.md#artifacts) for each [contract](./glossary.md#contract), and runs tests, including integration tests on a local regtest [node](./glossary.md#node): [`elementsd`](./glossary.md#elementsd) for Elements projects, or `bitcoind-simplicity` for Bitcoin projects. See [Simplex](documentation/simplex.md); the SDK's API reference is on [docs.rs](https://docs.rs/smplx-std/latest/simplex/).
 
 ## Simplicity
 A financial programming language for high-assurance [smart contract](./glossary.md#smart-contract) and financial instrument development. A low-level language created by Blockstream, natively available on the [Liquid](./glossary.md#liquid) Network and on the [Simplicity Signet](./glossary.md#signet), Simplicity makes it easier and safer to write complex conditions and behaviors for automated provision of financial services.

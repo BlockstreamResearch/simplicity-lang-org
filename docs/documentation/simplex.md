@@ -1,29 +1,39 @@
 # Simplex
 
-Simplex is a development framework and orchestration tool for [SimplicityHL](../glossary.md#simplicityhl) [smart contracts](../glossary.md#smart-contract). It assumes a Rust development environment, and helps you create applications and tools in Rust to interact with the underlying [contract](../glossary.md#contract).
+Simplex is a Rust toolkit for the off-chain side of [SimplicityHL](../glossary.md#simplicityhl) [smart contracts](../glossary.md#smart-contract). A [contract](../glossary.md#contract) only states the conditions for spending an [output](../glossary.md#output). Using it also takes code that computes the contract's [address](../glossary.md#address), funds it, and builds, signs and broadcasts the [transactions](../glossary.md#transaction) that spend from it with a suitable [witness](../glossary.md#witness).
 
-Simplex defines and runs realistic smart contract integration tests in Rust. It runs the tests against a local instance of [`elementsd`](../glossary.md#elementsd), which provides a customizable [Liquid Network](../glossary.md#liquid)-like environment for test [transactions](../glossary.md#transaction), so the tests don't broadcast any transactions on Liquid testnet.
+Simplex has two parts:
 
-A Simplex project's `Simplex.toml` file (automatically created by `simplex init`, as described below) configures the details of this test environment.
+* The [Rust SDK](#rust-sdk) is a library that compiles SimplicityHL [programs](../glossary.md#program), builds witnesses and transactions, runs programs locally, and submits transactions to [Liquid](../glossary.md#liquid), Liquid testnet, Bitcoin [Signet](../glossary.md#signet) or a local [regtest](../glossary.md#regtest) network. Generated contract code, tests and applications all use it. Its API reference, which documents each type and method and the path to import it from, is on docs.rs, starting from [`smplx-std`](https://docs.rs/smplx-std/latest/simplex/).
+* The `simplex` command-line tool is for development: it creates projects, generates Rust code for each contract, and runs tests. Applications don't depend on it.
+
+A project typically goes through three stages:
+
+1. Write the contract in `simf/` and run `simplex build`, which generates [artifacts](../glossary.md#artifacts): Rust code, specific to that contract, that uses the SDK to build its witnesses and spending transactions.
+2. Write tests with the artifacts and the SDK, and run `simplex test`. Integration tests confirm real transactions on a local regtest [node](../glossary.md#node), so they don't need any testnet coins. [Unit and fuzz tests](simplex-unit-fuzz-tests.md) run programs locally without a node.
+3. Use the same artifacts from your application to spend from the contract on a public network.
 
 ## Installing Simplex
 
-The installer requires git and curl. `simplexup` also requires jq to read the release attestation, and Cargo from a Rust installation. Install any missing tools with your platform's package manager before continuing.
+To try Simplex without installing anything, use the [Simplicity Codespace](https://github.com/codespaces/new/blockstream/simplicity-codespace) in your browser.
 
-You can get Simplex from the [smplx repository](https://github.com/BlockstreamResearch/smplx), or use the auto-install script:
+The installer requires `curl`. `simplexup` requires `git`, `curl` and `jq`, which it uses to read the release attestation. Building and testing Simplex projects requires Cargo from a Rust installation. Install any missing tools with your platform's package manager before continuing.
+
+You can get Simplex from the [smplx repository](https://github.com/BlockstreamResearch/smplx), or use the auto-install script, which installs `simplexup`:
 
 ```bash
 curl -L https://smplx.simplicity-lang.org | bash
+```
+
+The script adds `simplexup` to your `PATH` in your shell profile, which only takes effect in new shells. Start a new terminal, or run the `source` command that the script prints, then run `simplexup` to install Simplex:
+
+```bash
 simplexup
 ```
 
+If the script can't detect your shell, it fails with `simplexup: could not detect shell, manually add <directory> to your PATH.` Add that directory to `PATH` in your shell's startup file, start a new terminal, and run `simplexup`.
+
 If you installed Simplex with `simplexup`, you can rerun `simplexup` at any time to upgrade to the most recent release.
-
-## Rust SDK
-
-Simplex includes a Rust SDK with modules that compile SimplicityHL [programs](../glossary.md#program), build [witnesses](../glossary.md#witness) and transactions, and execute programs locally or in on-chain transactions. Applications and integration tests can use it to construct and spend contract transactions.
-
-Simplex projects depend on [`smplx-std`](https://docs.rs/smplx-std/latest/simplex/), which Rust code imports as `simplex`. It includes the SDK, the test framework and the `#[simplex::test]` attribute. Applications that don't use the test framework can depend on [`smplx-sdk`](https://docs.rs/smplx-sdk) alone. With its default `provider` feature turned off, `smplx-sdk` also builds for WebAssembly.
 
 ## Using Simplex
 
@@ -33,17 +43,27 @@ The `simplex` command-line tool creates projects, builds contracts, and runs tes
 
 Create a project in a new directory, then enter it:
 
-```bash
-simplex init my_contract
-cd my_contract
-```
+=== "Elements"
 
-Simplex prints `Config written to:` followed by the new `Simplex.toml` path. If the directory already exists, `simplex init` fails with `entity already exists`; choose another name.
+    ```bash
+    simplex init my_contract
+    cd my_contract
+    ```
 
-The new directory contains `Cargo.toml` (already depending on `smplx-std`), `Simplex.toml`, `src/lib.rs` to let Rust code reference generated [artifacts](../glossary.md#artifacts), `.gitignore`, a starter contract at `simf/p2pk.simf`, and a test template at `tests/p2pk_test.rs`.
+=== "Bitcoin"
 
-!!! warning "Initializing in place overwrites starter files"
-    Running `simplex init` without a name writes these files into the current directory and overwrites existing files at those paths. Use it only in an empty directory. To add Simplex to an existing Rust project, create the starter project separately and merge the required files and dependency into your project.
+    ```bash
+    simplex init --target bitcoin my_contract
+    cd my_contract
+    ```
+
+    `--target bitcoin` (0.4.0+) sets `target = "bitcoin"` under `[project]` in `Simplex.toml`.
+
+Simplex prints `Config written to:` followed by the new `Simplex.toml` path. If the directory already exists, `simplex init` fails with `entity already exists`; choose another name. `simplex init` looks up the latest `smplx-std` version on crates.io, so without network access it fails with `Failed to fetch crate info from crates.io:` followed by the cause. The failed command leaves an empty project directory behind, so remove it before you retry, or the retry fails with `entity already exists`.
+
+The new directory contains `Cargo.toml` (already depending on `smplx-std`), `Simplex.toml`, `src/lib.rs` to let Rust code reference generated artifacts, `.gitignore`, a starter contract at `simf/p2pk.simf`, and a test template at `tests/p2pk_test.rs`.
+
+Running `simplex init` without a name writes these files into the current directory. If any of them already exists, `simplex init` (0.4.0+) fails with `'<path>' already exists, and init doesn't overwrite existing files`. It adds any missing entries to an existing `.gitignore`. To add Simplex to an existing Rust project, create the starter project separately and merge the required files and dependency into your project.
 
 Add or replace SimplicityHL source files in `simf/` as you go so Simplex can find them.
 
@@ -55,216 +75,170 @@ This process analyzes the SimplicityHL source code in `simf/` and creates corres
 
 Whenever the SimplicityHL source code changes, rerun `simplex build` to regenerate the artifacts and keep them consistent with the contract.
 
-`simplex build` parses every `.simf` file that the `[build]` section of `Simplex.toml` selects, including files without a `main` function, such as modules. Only files with a `main` function produce artifacts. If any selected file doesn't parse, the build stops with `Failed to parse source '<path>': <error>` (0.3.0+). Fix the syntax error that `<error>` describes in the file at `<path>`, then run `simplex build` again. Simplex 0.2.0 instead prints `warning: skipping '<path>' as it doesn't parse: <error>`, continues the build without that file, and doesn't generate its artifacts.
+Until you run `simplex build` in a new project, or after `simplex clean`, `src/artifacts` doesn't exist, so `simplex test` fails to compile with ``error[E0583]: file not found for module `artifacts` ``. Run `simplex build`, then test again.
+
+The command parses every `.simf` file that the `[build]` section of `Simplex.toml` selects, including files without a `main` function, such as modules. Only files with a `main` function produce artifacts. If any selected file doesn't parse, the build stops with `Failed to parse source '<path>': <error>` (0.3.0+).
 
 ???+ "SimplicityHL package dependencies"
-    If your contract's `.simf` files import a separate SimplicityHL package (via `use` of an external crate, not just a local module), list it under `[dependencies]` in `Simplex.toml` and run `simplex install` to fetch it before building.
+    If your contract's `.simf` files import a separate SimplicityHL package (via `use` of an external crate, not just a local module), list it under `[dependencies]` in `Simplex.toml` and run `simplex install` to fetch it before building. Importing it with `use` also requires the `imports` feature (0.4.0+), as shown in the [unit test example](simplex-unit-fuzz-tests.md#unit-tests).
 
 ### Creating tests
 
-Create `.rs` files in `tests/` containing your integration tests. Each such file defines a series of named integration tests as Rust functions, each with a prototype like this:
+Create `.rs` files in `tests/` for your integration tests. Each test is a Rust function marked `#[simplex::test]` that receives a `TestContext`, which provides a funded test wallet and a connection to the regtest node. This test, a replacement for the starter `tests/p2pk_test.rs`, locks the starter contract to the test wallet's [public key](../glossary.md#public-key), funds the contract, and then spends from it:
 
-```rust
-#[simplex::test]
-fn test_name(context: simplex::TestContext) {
-    // Test code goes here.
-}
-```
+=== "Elements"
+
+    ```rust
+    use simplex::elements::{DraftTransaction, PartialInput, ProgramInput, TestContext};
+    use simplex::transaction::ProgramSignature;
+
+    use simplex_my_contract::artifacts::p2pk::P2pkProgram;
+    use simplex_my_contract::artifacts::p2pk::derived_p2pk::{P2pkArguments, P2pkWitness};
+
+    #[simplex::test]
+    fn p2pk_spend_test(context: TestContext) {
+        let wallet = context.get_default_wallet();
+        let provider = context.get_default_provider();
+
+        // Lock the contract to the test wallet's public key.
+        let program = P2pkProgram::new(P2pkArguments {
+            public_key: wallet.get_schnorr_public_key().serialize(),
+        });
+        let script = program.get_script_pubkey(context.get_network());
+
+        // Fund the contract.
+        wallet.send(script.clone(), 50_000).unwrap().wait().unwrap();
+
+        // Spend the contract's UTXO, signed by the test wallet.
+        let utxos = provider.fetch_scripthash_utxos(&script).unwrap();
+        let mut transaction = DraftTransaction::new();
+        transaction.add_program_input(
+            PartialInput::new(utxos[0].clone()),
+            ProgramInput::new(Box::new(program.as_ref().clone()), P2pkWitness::default()),
+            Some(ProgramSignature::new("SIGNATURE")),
+        );
+        wallet.broadcast(&transaction).unwrap().wait().unwrap();
+    }
+    ```
+
+=== "Bitcoin"
+
+    ```rust
+    use simplex::bitcoin::{DraftTransaction, PartialInput, ProgramInput, TestContext};
+    use simplex::transaction::ProgramSignature;
+
+    use simplex_my_contract::artifacts::p2pk::P2pkProgram;
+    use simplex_my_contract::artifacts::p2pk::derived_p2pk::{P2pkArguments, P2pkWitness};
+
+    #[simplex::test]
+    fn p2pk_spend_test(context: TestContext) {
+        let wallet = context.get_default_wallet();
+        let provider = context.get_default_provider();
+
+        // Lock the contract to the test wallet's public key.
+        let program = P2pkProgram::new(P2pkArguments {
+            public_key: wallet.get_schnorr_public_key().serialize(),
+        });
+        let script = program.get_script_pubkey(context.get_network());
+
+        // Fund the contract.
+        wallet.send(script.clone(), 50_000).unwrap().wait().unwrap();
+
+        // Spend the contract's UTXO, signed by the test wallet.
+        let utxos = provider.fetch_scripthash_utxos(&script).unwrap();
+        let mut transaction = DraftTransaction::new();
+        transaction.add_program_input(
+            PartialInput::new(utxos[0].clone()),
+            ProgramInput::new(Box::new(program.as_ref().clone()), P2pkWitness::default()),
+            Some(ProgramSignature::new("SIGNATURE")),
+        );
+        wallet.broadcast(&transaction).unwrap().wait().unwrap();
+    }
+    ```
+
+`wallet.send` pays 50,000 sats to the contract's script, and `fetch_scripthash_utxos` finds the [UTXO](../glossary.md#utxo) that payment created. `wallet.broadcast` completes the spending transaction with the wallet's own [inputs](../glossary.md#input) for the [fee](../glossary.md#fee) and a change output, signs it, and broadcasts it. `ProgramSignature::new("SIGNATURE")` tells the wallet to fill the contract's `SIGNATURE` witness with the wallet's signature. `wait` returns once the transaction is confirmed. The test fails if the contract rejects the spend.
+
+Target-specific types, such as `TestContext`, `DraftTransaction` and `Utxo`, come from `simplex::elements` or `simplex::bitcoin` (0.4.0+). In 0.4.0, `DraftTransaction` is named `FinalTransaction` (renamed in 0.4.1). The [`smplx-std` API reference](https://docs.rs/smplx-std/latest/simplex/) lists them, along with the wallet and provider methods that tests call. The [examples](#examples) include tests with more than one spend.
 
 ### Running tests
 
-Run `simplex test` to execute your complete integration test suite against a local `elementsd`, along with any [unit tests](#writing-and-running-unit-tests) (0.3.1+). Add `-v` to also display the values from `dbg!` calls in your SimplicityHL programs, along with warnings. Add `-vv` to display those plus a trace of each [jet](../glossary.md#jet) call that your programs make, with its arguments and result (or `[failed]`), and each program's [cost](../glossary.md#cost) and size.
+Run `simplex test` to execute your complete integration test suite against a local node, along with any [unit tests](simplex-unit-fuzz-tests.md#unit-tests) (0.3.1+). Add `-v` to also display the values from `dbg!` calls in your SimplicityHL programs, along with warnings. Add `-vv` to display those plus a trace of each [jet](../glossary.md#jet) call that your programs make, with its arguments and result (or `[failed]`), and each program's [cost](../glossary.md#cost) and size. [Fuzz tests](simplex-unit-fuzz-tests.md#fuzz-tests) run only with `simplex test --fuzz`.
 
-Pass one or more names to run only tests whose names match. Use `--target <name>` to run the tests in one file, where `<name>` is the file name in `tests/` without `.rs`.
+Pass one or more names to run only tests whose names match. Use `--target <name>` to run the tests in one file, where `<name>` is the file name in `tests/` without `.rs`. Unlike `simplex init --target` and `simplex regtest --target`, this option doesn't take `elements` or `bitcoin`.
 
-### Using a persistent regtest instance
+`simplex test` starts its own regtest node for each test, so chain state doesn't carry over between runs. To keep a node running between runs, see [Simplex regtest node](simplex-regtest.md).
 
-`simplex test` normally starts and stops its own `elementsd`/Electrs pair for each test. Run `simplex regtest` in a separate terminal to instead start a standalone, long-lived [node](../glossary.md#node) pair, then configure `simplex test` to use it with the `[test.rpc]` and `[test.esplora]` entries in `Simplex.toml`. This is useful when you want to inspect chain state between test runs instead of starting from scratch every time.
-
-By default, `simplex regtest` picks free ports and authenticates with the node's cookie, so the URLs and credentials change each time it starts. It prints the current values and then waits for Ctrl-C:
-
-```text
-======================================
-Waiting for Ctrl-C...
-
-RPC: http://127.0.0.1:<rpc port>
-Esplora: http://127.0.0.1:<esplora port>
-User: "<rpc user>", Password: "<rpc password>"
-
-Signer: <signer address>
-======================================
-```
-
-Copy the URLs, user, and password into `Simplex.toml`. The user and password are printed as quoted strings that you can paste as they are:
-
-```toml
-[test.esplora]
-url = "http://127.0.0.1:<esplora port>"
-network = "ElementsRegtest"
-
-[test.rpc]
-url = "http://127.0.0.1:<rpc port>"
-username = "<rpc user>"
-password = "<rpc password>"
-```
-
-When `[test.rpc]` is present, `network` must be `ElementsRegtest`. Any other value fails with ``Network name should be `ElementsRegtest` when RPC is specified, got: <network>``.
-
-To keep the same values across restarts, set them under `[regtest]` instead. `rpc_port` and `esplora_port` each fix one port, and `rpc_user` and `rpc_password` replace cookie authentication when you set both:
-
-```toml
-[regtest]
-rpc_port = 18443
-esplora_port = 3000
-rpc_user = "user"
-rpc_password = "password"
-```
-
-By default, the node mines a block only when Simplex sends it a transaction, so a transaction that another tool submits stays in the node's mempool. To mine those too (0.3.1+), turn on one or both of these settings under `[regtest]`:
-
-* `auto_mine = true` mines a block as soon as a transaction arrives in the mempool.
-* `block_time` mines a block whenever that many seconds pass without one. It must be a whole number of seconds, 1 or more.
-
-The `--auto-mine` and `--block-time <SECONDS>` flags of `simplex regtest` turn these on for one run. `--block-time` overrides a `block_time` set in `Simplex.toml`. A `--block-time` of 0 fails with `error: invalid value '0' for '--block-time <SECONDS>': number would be zero for non-zero type`.
-
-```toml
-[regtest]
-auto_mine = true
-block_time = 60
-```
-
-With mining turned on, `simplex regtest` adds `Mining: as soon as transactions arrive`, `Mining: every <seconds> seconds without a block`, or both, to the values it prints at startup. It then prints `Mined block <height> (<count> transaction(s))` for each block it mines. If a mining attempt fails, for example while the node is busy, it prints `Mining failed: <error>` and tries again a second later.
-
-At startup, `simplex regtest` sends [regtest](../glossary.md#regtest) coins to the wallet derived from the `mnemonic` under `[regtest]`. The tests sign with the wallet derived from the `mnemonic` under `[test]`. Both settings default to the same phrase, so if you change one, change the other to match.
-
-### Writing and running unit tests
-
-Simplex (0.3.1+) can also run *unit tests*, which run one SimplicityHL program with witness values that you choose and check whether the program accepts them. Unit tests run entirely locally and don't start or contact `elementsd`.
-
-To test a function from a module, which doesn't produce [artifacts](#building-artifacts) by itself, write a *mock*: a small program whose `main` calls the function. In the `my_contract` project created above, save this module as `simf/math.simf`:
-
-```simplicityhl
-pub fn safe_add(a: u32, b: u32) -> u32 {
-    let (carry, sum): (bool, u32) = jet::add_32(a, b);
-    assert!(jet::eq_1(<bool>::into(carry), 0));
-
-    sum
-}
-```
-
-Save this mock, which checks the function's result against the witness value `SUM`, as `simf/mocks/safe_add.simf`:
-
-```simplicityhl
-use crate::math::safe_add;
-
-fn main() {
-    let sum: u32 = safe_add(witness::A, witness::B);
-    assert!(jet::eq_32(sum, witness::SUM));
-}
-```
-
-Run `simplex build`, which generates the mock's artifacts in the `mocks` module, then save this test as `tests/safe_add_unit.rs`:
-
-```rust
-use simplex::{Rejection, TestContext, UnitMode};
-
-use simplex_my_contract::artifacts::mocks::safe_add::SafeAddProgram;
-use simplex_my_contract::artifacts::mocks::safe_add::derived_safe_add::{SafeAddArguments, SafeAddWitness};
-
-#[simplex::unit]
-fn safe_add_test(context: TestContext<UnitMode>) {
-    let program = SafeAddProgram::new(SafeAddArguments::default());
-
-    context.accepts(&program, SafeAddWitness { a: 1, b: 2, sum: 3 });
-    context.rejects_with(&program, SafeAddWitness { a: 1, b: 2, sum: 4 }, Rejection::Assertion);
-
-    // The addition overflows, so `safe_add` fails before `main` checks the sum.
-    context.rejects_with(&program, SafeAddWitness { a: u32::MAX, b: 1, sum: 0 }, Rejection::Assertion);
-}
-```
-
-A unit test is marked `#[simplex::unit]` and receives a `TestContext<UnitMode>`. `context.run(program, witness)` executes the program on a transaction that spends one [UTXO](../glossary.md#utxo) locked by the program, with no other [inputs](../glossary.md#input) or [outputs](../glossary.md#output). It returns `Outcome::Accepted`, or `Outcome::Rejected` with one of these reasons:
-
-| `Rejection` | Printed as | Cause |
-| --- | --- | --- |
-| `Assertion` | `assertion` | A jet failed, for example in `assert!`. |
-| `Panic` | `panic` | The program reached `panic!`. |
-| `Unwrap` | `unwrap` | The program reached a [pruned](../glossary.md#pruning) branch, for example by calling `unwrap` on `None`. |
-| `Resource` | `resource limit` | The program exceeded a Bit Machine limit. |
-| `Budget` | `witness budget` | The program costs more than its witness pays for. |
-
-These methods call `run` and make the test fail unless the outcome matches:
-
-| Method | Passes when the program | Failure message |
-| --- | --- | --- |
-| `accepts` | accepts | `expected accepted, got rejected (<reason>)` |
-| `rejects` | rejects for any reason | `expected rejected, got accepted` |
-| `rejects_with` | rejects for the given reason | `expected rejected (<reason>), got <outcome>` |
-
-To test a program that inspects the spending transaction, such as one that verifies a signature, build a `FinalTransaction` and call `context.run_in(&transaction, index)`. The input at `index` must spend a UTXO locked by the program, such as `UTXO::explicit(OutPoint::default(), program.get_script_pubkey(network), 0, network.policy_asset())`, where `network` is `context.get_network()`. `run_in` signs the transaction with the default signer, replacing each `ProgramSignature` witness value with a valid signature. It then returns the outcome of the program that spends input `index`. `run_in_signed_by` signs with a signer you choose, such as one from `context.random_signer()`. [`examples/basic/tests/basic_unit.rs`](https://github.com/BlockstreamResearch/smplx/blob/master/examples/basic/tests/basic_unit.rs) tests a signature check this way.
-
-Some failures are in the test rather than in the program, such as a witness that doesn't match the program's witness types, or an input that doesn't spend the program's UTXO. Then `run` and `run_in` return an error instead of an outcome, and `accepts`, `rejects` and `rejects_with` fail the test with that error. Its message starts with `The test setup is broken:`, followed by the cause, such as `witness does not fit the program: <error>` or `transaction does not fit the program: <error>`. Fix the test's arguments, witness or transaction.
-
-Run `simplex test --unit` to execute only the unit tests. The example passes when the output lists `safe_add_test__smplx_unit` as `PASS` and the summary reports no failures. Plain `simplex test` runs the unit tests along with the integration tests, including the starter `tests/p2pk_test.rs`, whose template test fails with `not yet implemented` until you fill it in. `--unit` can't be combined with `--fuzz` or `--no-simplex`.
-
-### Writing and running fuzz tests
-
-Simplex (0.1.0+) can also run *fuzz tests*, which check a contract's logic and invariants against many randomly generated inputs instead of one hand-built transaction. Fuzz tests run entirely locally and don't start or contact `elementsd`. Simplex itself runs the contract internally in a [Simplicity](../glossary.md#simplicity) Bit Machine environment.
-
-A fuzz test is marked `#[simplex::fuzz]`, receives a `TestContext<FuzzMode>`, and runs a fuzz engine on a *scenario*: a template transaction together with the contracts that spend its inputs or lock its outputs. This test fuzzes the starter project's pay-to-public-key contract, which spends input 0 (0.2.0+). Build the [starter project's artifacts](#building-artifacts), then save this test as `tests/p2pk_fuzz.rs` in the `my_contract` project created above:
-
-```rust
-use simplex::{FuzzMode, TestContext};
-
-use simplex::fuzz::Scenario;
-use simplex::transaction::{FinalTransaction, PartialInput, ProgramInput, ProgramSignature};
-
-use simplex_my_contract::artifacts::p2pk::P2pkProgram;
-use simplex_my_contract::artifacts::p2pk::derived_p2pk::{P2pkArguments, P2pkWitness};
-
-#[simplex::fuzz]
-fn p2pk_fuzz_test(context: TestContext<FuzzMode>) {
-    let signer = context.get_default_signer();
-
-    let public_key = signer.get_schnorr_public_key().serialize();
-    let program = P2pkProgram::new(P2pkArguments { public_key }).as_ref().clone();
-
-    // Ask the signer to replace each fuzzed `SIGNATURE` with a valid signature.
-    let mut transaction = FinalTransaction::new();
-    transaction.add_program_input(
-        PartialInput::default(),
-        ProgramInput::new(Box::new(program), P2pkWitness::default()),
-        Some(ProgramSignature::new("SIGNATURE")),
-    );
-
-    let mut scenario = Scenario::new(transaction);
-    // Keep the signer's public key fixed while fuzzing the witness.
-    scenario
-        .add::<P2pkProgram>("p2pk")
-        .spends(0)
-        .bind_arguments(move |arguments, _| arguments.public_key = public_key);
-
-    context.engine(scenario).run();
-}
-```
-
-`Scenario::add::<P>(name)` adds a contract to the scenario, and `spends(index)` and `locks(index)` name the transaction input it spends and the output it locks. For each case, the engine generates values for each contract's arguments and witness, builds the transaction, and executes it. `bind_arguments` and `bind_witness` set values from the case instead of generating them. In the example, `bind_arguments` keeps the public key equal to the test signer's.
-
-Randomly generated values are almost never valid signatures, so a contract that checks a signature would reject nearly every case. `ProgramSignature::new("SIGNATURE")` asks the test signer to replace the witness value named `SIGNATURE` with a valid signature over each generated transaction.
-
-By default, the engine expects every spend to be accepted, and a case fails if execution fails. To test that a contract rejects invalid spends, call `spec` on the engine with a closure that returns `Expect::Accept`, `Expect::Reject`, or `Expect::Any` for each case. `mutations` changes the transaction's amounts, [assets](../glossary.md#asset), [timelocks](../glossary.md#timelock), or layout in half the cases, and the spec applies to the mutated transaction. For each accepted spend, the engine also checks that the outputs the contract locks can't be redirected and that the spend depends on its signatures. `without_lock_check` and `without_auth_check` turn these checks off.
-
-The default strategy draws integer values from a mix of uniformly random values, boundary values (such as 0, 1, powers of two and one less than them, and the type's maximum), integer literals that appear in the contract's source code or in the scenario's transaction (such as its amounts), plus or minus 1, and indices up to the transaction's input or output count, whichever is larger. It also sometimes copies one generated value into another field of the same case, so the engine exercises comparisons between fields. These choices make the fuzzer more likely to find the specific values at which a contract's behavior changes. Call `random_strategy` on a contract in the scenario to draw its values uniformly at random instead, or `custom_strategy` to supply your own.
-
-Run `simplex test --fuzz` to execute fuzz tests. Plain `simplex test` doesn't run them. The `[test.fuzz]` section of `Simplex.toml` sets the number of cases (`cases`), a fixed random seed (`seed`), and the network whose parameters the test transactions use (`network`). At the end of a run, Simplex prints a summary of the cases' verdicts, rejections, mutations, and checks. When a fuzz test finds a failing case, Simplex saves its seed and generated values in a `fuzz-failures/` directory, and later runs replay saved cases before generating new ones.
+The `simplex` CLI must be at least as new as the project's `smplx-std` dependency. Otherwise, every test fails with ``The simplex CLI (<version>) is older than smplx-test <version>. Update the CLI with `simplexup` `` (0.4.1+), where the CLI's version reads `before 0.4.1` for an older CLI. Run `simplexup` to upgrade the CLI, or depend on the `smplx-std` version that matches it.
 
 ### Formatting SimplicityHL sources
 
-Run `simplex fmt` (0.2.0+) to format the project's `.simf` files with `simfmt`, which `simplexup` installs alongside Simplex. With no file arguments, it formats the files that the `[build]` section of `Simplex.toml` selects. Pass one or more paths to format only those files.
+Run `simplex fmt` (0.2.0+) to format the project's `.simf` files with `simfmt`, which `simplexup` installs alongside Simplex. With no file arguments, it formats the files that the `[build]` section of `Simplex.toml` selects. Pass one or more paths to format only those files. If the `[build]` patterns don't match any files, the command fails with `no files matched the configured simf_files patterns under '<directory>'`.
 
 Add `--check` to report files that need formatting without changing them, as in a CI job, and `--short` to list those files instead of showing the full diff. `simplex fmt` follows the `simfmt.toml` in the project, or the [default `simfmt` configuration](https://github.com/BlockstreamResearch/simfmt/blob/master/simfmt.toml) if there isn't one. `simplex fmt` passes arguments after `--` to `simfmt` unchanged.
 
 If `simfmt` isn't installed next to `simplex`, the command fails with `could not run simfmt at '<path>': <error>`. Rerun `simplexup` to install it.
+
+## Rust SDK
+
+This page covers setting up projects, writing tests and the CLI. The SDK's API reference is on docs.rs, generated from the source for each release. Look there for each type's methods, the errors they return, and the paths to import them from. The SDK is published as three crates:
+
+<div class="nowrap-lead-columns" markdown>
+
+| Crate | Imported as | Contents |
+| --- | --- | --- |
+| [`smplx-std`](https://docs.rs/smplx-std/latest/simplex/) | `simplex` | The other two crates, plus the `#[simplex::test]`, `#[simplex::unit]` and `#[simplex::fuzz]` attributes. Simplex projects and the code that `simplex build` generates use this crate, so its reference documents the `simplex::...` paths that they import. |
+| [`smplx-sdk`](https://docs.rs/smplx-sdk) | `smplx_sdk` | Programs, transactions, wallets and providers. |
+| [`smplx-test`](https://docs.rs/smplx-test) | `smplx_test` | The integration, unit and fuzz test frameworks. |
+
+</div>
+
+A project that `simplex init` creates already depends on `smplx-std`, so you don't need to add any dependencies to use the SDK in it.
+
+### Depending on the SDK from an application
+
+An application that uses the [artifacts](#building-artifacts) that `simplex build` generates from your contracts depends on `smplx-std`. If the application doesn't need the test framework, you can turn off `smplx-std`'s default `test` feature. To keep Simplex tests in the same crate, also list `smplx-std` with its default features under `[dev-dependencies]`, so that only test builds include the test framework:
+
+```toml
+[dependencies]
+smplx-std = { version = "0.4.1", default-features = false }
+
+[dev-dependencies]
+smplx-std = { version = "0.4.1" }
+```
+
+An application that doesn't use generated artifacts can depend on `smplx-sdk` alone. With its default `provider` feature turned off, `smplx-sdk` also builds for WebAssembly. `smplx-std` doesn't build for WebAssembly, so a WebAssembly application can't use generated artifacts.
+
+### Witnesses computed after the transaction is complete
+
+Some witnesses can only be computed once every other part of the transaction is fixed, such as a hash-based signature over the [input](../glossary.md#input)'s `sighash_all`. To spend such an input (0.4.1+), build its `ProgramInput` with `with_external_witness`, complete the transaction with one of the wallet's `prepare` methods, set the witness, and then call `Wallet::finalize_prepared`. The [`Wallet` API reference](https://docs.rs/smplx-std/latest/simplex/wallet/struct.Wallet.html) describes these steps and their errors.
+
+## `Simplex.toml` settings
+
+`simplex init` writes a starter `Simplex.toml`. Every setting is optional, and the Default column shows the value used when a setting is absent.
+
+| Section | Key | Default | Purpose |
+| --- | --- | --- | --- |
+| `[project]` | `target` | `"elements"` | The chain the project targets: `"elements"` or `"bitcoin"` (0.4.0+). See [Creating a project](#creating-a-project). |
+| `[lib]` | `targets` | `["elements", "bitcoin"]` | For a SimplicityHL library, the targets it supports. A project whose target a dependency doesn't list fails to build with ``Dependency '<name>' doesn't support the project's target `<target>`, only: <targets>`` (0.4.0+). |
+| `[build]` | `src_dir` | `"simf"` | The directory that holds the project's `.simf` files. |
+| `[build]` | `simf_files` | `["**/*.simf"]` | Glob patterns, relative to `src_dir`, that select the files to build and format. |
+| `[build]` | `out_dir` | `"src/artifacts"` | The directory where `simplex build` writes [artifacts](#building-artifacts). |
+| `[build]` | `unstable_features` | `[]` | Unstable SimplicityHL features to turn on: `"imports"`, `"enums"` or `"raw_hash"` (0.4.0+). |
+| `[dependencies]` | package name | none | SimplicityHL packages that `simplex install` fetches. See [Building artifacts](#building-artifacts). |
+| `[test]` | `mnemonic` | a public test phrase | The phrase of the wallet that tests sign with. See [Connecting tests to the node](simplex-regtest.md#connecting-tests-to-the-node). ⚠️ Anyone can spend coins sent to the default phrase's wallet, so replace it before testing against a public network. |
+| `[test]` | `bitcoins` | `5000` | The number of regtest coins that the test node sends to the test wallet, at most `7400` on Bitcoin. |
+| `[test]` | `verbosity` | `"None"` | The test output level: `"None"`, `"Debug"` or `"Trace"`, the levels that no flag, `-v` and `-vv` select. `simplex test` uses the higher of this setting and the flags. See [Running tests](#running-tests). |
+| `[test.esplora]` | `url`, `network` | none | An Esplora to test against instead of a node that `simplex test` starts. See [Connecting tests to the node](simplex-regtest.md#connecting-tests-to-the-node). |
+| `[test.rpc]` | `url`, `username`, `password` | none | The RPC of the node behind `[test.esplora]`. |
+| `[test.fuzz]` | `cases`, `seed`, `network` | see [Fuzz tests](simplex-unit-fuzz-tests.md#fuzz-tests) | The number of cases, a fixed seed and the network of fuzz test transactions. |
+| `[regtest]` | `mnemonic` | a public test phrase | The phrase of the wallet that `simplex regtest` funds at startup. |
+| `[regtest]` | `bitcoins` | `5000` | The number of regtest coins that `simplex regtest` sends to that wallet, at most `7400` on Bitcoin. |
+| `[regtest]` | `rpc_port`, `esplora_port` | a free port | Fixed ports for `simplex regtest`. See [Keeping the same ports and credentials](simplex-regtest.md#keeping-the-same-ports-and-credentials). |
+| `[regtest]` | `rpc_user`, `rpc_password` | cookie authentication | Fixed RPC credentials, used when both are set. |
+| `[regtest]` | `auto_mine` | `false` | Whether to mine a block as soon as a transaction arrives (0.3.1+). See [Mining blocks](simplex-regtest.md#mining-blocks). |
+| `[regtest]` | `block_time` | none | The number of seconds without a block after which one is mined (0.3.1+). |
+| `[regtest]` | `waterfalls` | `false` | Whether to also start Waterfalls. Elements only (0.4.1+). See [Testing a wallet application](simplex-regtest.md#testing-a-wallet-application). |
+| `[regtest]` | `waterfalls_port` | a free port | A fixed port for Waterfalls (0.4.1+). |
 
 ## Examples
 
@@ -272,9 +246,7 @@ If `simfmt` isn't installed next to `simplex`, the command fails with `could not
 
 The current examples are:
 
-* `examples/basic` (demonstrates a pay-to-public-key contract, called `p2pk.simf`, with integration, unit and fuzz tests; its unit tests cover a library function that verifies a signature)
-<!-- * `examples/last_will` (demonstrates a recursive covenant with a timeout-based inheritance mechanism, called `last_will.simf`) -->
+* `examples/elements` (demonstrates a pay-to-public-key contract, called `p2pk.simf`, with integration, unit and fuzz tests; its unit tests cover a library function that verifies a signature)
+* `examples/bitcoin` (the same project on Bitcoin, without the [confidential](../glossary.md#confidential) transaction test)
 
 Each has a `README.md` file describing the project and how to invoke its Simplex test suite.
-
-You can also experiment with Simplex online in your browser using the [Simplicity Codespace](https://github.com/codespaces/new/blockstream/simplicity-codespace).

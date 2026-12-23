@@ -120,5 +120,9 @@ The first `simplex test` compiles the project's Rust dependencies, which can tak
 
 Tell the user what you installed, where the `hello_simplicity` project is, what its tests do, and whether they passed. Then point them to:
 
-* [Simplex](../../documentation/simplex.md), for project configuration, writing and running tests, fuzz tests and `simplex fmt`
+* [Simplex](../../documentation/simplex.md), for project configuration, integration tests and `simplex fmt`
+* [Simplex unit and fuzz tests](../../documentation/simplex-unit-fuzz-tests.md), for tests that run a program locally without a node
+* [Simplex API reference](https://docs.rs/smplx-std/latest/simplex/), for the SDK's types and methods
 * [Build a complete application from web to wallet](../build-end-to-end-app.md), which takes a contract from tests to Liquid testnet
+
+For later Simplex work, look up the SDK's API in that reference. Simplex projects depend on `smplx-std`, whose library name is `simplex`, so the `simplex::...` paths they import are documented there.
