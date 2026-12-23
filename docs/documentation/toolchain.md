@@ -262,7 +262,7 @@ The output of the command is a JSON object whose attribute `pset` contains the u
 
 #### hal-simplicity simplicity pset finalize
 
-This command attaches a Simplicity program and witness data to a PSET for redemption purposes.
+This command attaches a Simplicity program and witness data to a PSET for redemption purposes. To prune the program, it runs the program against the transaction, so it fails with `failed to prune program` if the program fails.
 
 `hal-simplicity simplicity pset finalize <pset> <inputindex> <program> <witness>`
 

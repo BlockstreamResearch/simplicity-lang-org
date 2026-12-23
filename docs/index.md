@@ -5,7 +5,7 @@ hide:
   - toc
 ---
 
-Simplicity is a low-level [smart contract](glossary.md#smart-contract) language for Bitcoin-like blockchains, built on a small set of functional [combinators](glossary.md#combinator) rather than a growing opcode set. [Programs](glossary.md#program) are statically analyzable: every [contract](glossary.md#contract) has a resource [cost](glossary.md#cost) that's known before you fund it, and the language's formal semantics support machine-checked proofs of contract behavior.
+Simplicity is a low-level [smart contract](glossary.md#smart-contract) language for Bitcoin-like blockchains, built on a small set of functional [combinators](glossary.md#combinator) rather than a growing opcode set. [Programs](glossary.md#program) are statically analyzable: every [contract](glossary.md#contract) has a maximum resource [cost](glossary.md#cost) that can be computed before you fund it, and the exact cost of a spend is known before you broadcast it, and the language's formal semantics support machine-checked proofs of contract behavior.
 
 You write contracts in [SimplicityHL](glossary.md#simplicityhl), a higher-level language with Rust-like syntax that compiles down to Simplicity.
 
@@ -16,16 +16,16 @@ The tutorials on this site currently target [Liquid](glossary.md#liquid) testnet
 <div class="grid cards" markdown>
 
 - ### :material-microscope: Formally specified
-  Simplicity's semantics are formally defined and designed for machine-checked proofs. See [what has been formally verified so far](documentation/formal-verification.md).
+  Simplicity's semantics are formally defined, which makes machine-checked proofs about programs possible. See [what has been formally verified so far](documentation/formal-verification.md).
 
 - ### :material-gauge: Predictable execution cost
-  Every program has a statically bounded cost, known before you fund a transaction: no surprise fees, no out-of-gas failures.
+  Before you fund a contract, you can compute the maximum cost of spending from it. Once you've built a spending transaction, its exact cost is known before you broadcast it.
 
 - ### :material-source-branch: Introspection and covenants
-  Programs can inspect the proposed transaction's inputs and outputs, enabling [covenants](glossary.md#covenant) that enforce multi-step spending policies directly on-chain. On Liquid, this extends to bound assets and amounts, alongside confidentiality at the transaction layer.
+  A program can inspect the inputs and outputs of the transaction that spends it, so a [covenant](glossary.md#covenant) can enforce rules across a series of transactions. On Liquid, a program can also check the assets and amounts of explicit outputs.
 
-- ### :material-shield-check: A narrower attack surface
-  No loops, no unbounded recursion, fully deterministic evaluation. Broad classes of runtime failure are eliminated by construction.
+- ### :material-shield-check: Bounded, deterministic evaluation
+  Programs don't have unbounded loops or recursion, and evaluation is deterministic: a program's result depends only on the program, its witness and the transaction.
 
 </div>
 
@@ -34,16 +34,16 @@ The tutorials on this site currently target [Liquid](glossary.md#liquid) testnet
 <div class="grid cards" markdown>
 
 - ### :material-lock-clock: Hash time-locked contracts (HTLCs)
-  The building block for payment channels and atomic swaps. Lock funds until a secret is revealed or a timeout is reached, enabling trustless, cross-chain exchanges and Layer 2 protocols like the Lightning Network.
+  Funds stay locked until a secret is revealed or a timeout passes. HTLCs are a building block for payment channels and atomic swaps. See [`htlc.simf`](https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/htlc.simf).
 
-- ### :material-swap-horizontal-bold: Trustless atomic swaps
-  Execute peer-to-peer trades of different assets across blockchains without settlement risk. Simplicity ensures that either both parties receive their assets or neither does.
+- ### :material-swap-horizontal-bold: Asset swaps
+  A program can require the transaction that spends it to pay a specified amount of another asset to the seller, so the trade settles in one transaction or not at all.
 
-- ### :material-chart-line: Covered call options
-  Write and settle derivatives contracts directly on-chain. A seller can lock collateral to issue a call option, which a buyer can exercise at a predetermined strike price before an expiry date, all enforced by the Simplicity program.
+- ### :material-chart-line: Options
+  A seller locks collateral to issue an option, which a buyer can exercise at the strike price before the expiry date. See the [options contract](https://github.com/BlockstreamResearch/simplicity-contracts/blob/main/crates/contracts/src/finance/options/source_simf/options.simf) and the [Simplicity DEX](use-cases/simplicity-dex.md).
 
 - ### :material-cash-lock: Collateralized loans
-  Lock collateral in a Simplicity contract to borrow assets. The program guarantees that the lender can claim the collateral if the borrower defaults, or that the borrower can reclaim it upon repayment, all without a trusted intermediary.
+  A borrower locks collateral to borrow assets. The lender can claim the collateral if the borrower defaults, and the borrower reclaims it on repayment. See the [lending protocol](use-cases/lending-protocol.md).
 
 </div> -->
 
@@ -191,9 +191,9 @@ fn main(){
 
 6.  `param::` values aren't defined in this file: they're compile-time [parameters](glossary.md#parameter) bound when the contract is instantiated, and they become part of the resulting address.
 
-7.  Simplicity has no exceptions, so arithmetic [jets](glossary.md#jet) like `subtract_64` return an explicit borrow flag instead of panicking or silently wrapping on underflow.
+7.  Arithmetic [jets](glossary.md#jet) like `subtract_64` return a borrow flag alongside the wrapped result, so the program must check for underflow explicitly.
 
-8.  If several inputs of this contract were spent together, each would check its own balance against the same output 0; only the largest check would actually bind, so the rest could be taken. Enforcing this here (rather than inside `partial_withdrawal`) makes the restriction hold on every spending path, including a full withdrawal. One consequence: since no other input is available, fees can only come out of the allowance's own balance.
+8.  If several inputs of this contract were spent together, each would check its own balance against the same output 0; only the largest check would actually bind, so the rest could be taken. Enforcing this here (rather than inside `partial_withdrawal`) makes the restriction hold on every spending path, including a full withdrawal. One consequence: since no other input is available, fees can only come out of the allowance's own balance. On Liquid, fees must be paid in the policy asset, Liquid bitcoin (LBTC), so the allowance works only when it's funded with LBTC. Other Elements-based blockchains can set a different fee policy.
 
 9.  This replaces the deprecated `jet::check_lock_distance`.
 

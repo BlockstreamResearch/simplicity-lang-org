@@ -24,7 +24,7 @@ flowchart TD
     C -. "Cold key:<br>any time" .-> O[Benefactor's own wallet]
 ```
 
-The code (from the online [SimplicityHL examples](https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/last_will.simf)) looks like this:
+The code, adapted from the [SimplicityHL examples](https://github.com/BlockstreamResearch/SimplicityHL/blob/master/examples/last_will.simf) to take its keys and timelock as parameters, looks like this:
 
 ```simplicityhl
 fn checksig(pk: Pubkey, sig: Signature) {
@@ -94,7 +94,7 @@ Choose your preferred language environment below.
 
 <!-- This is the page's only tabbed block, so Material assigns its tabs the
 anchors #__tabbed_1_1 (Rust) and #__tabbed_1_2 (bash/CLI), in document order,
-and the "Next steps" list in each tab links to the other one by this anchor.
+and the Rust tab's Step 7 links to the bash/CLI tab by its anchor.
 Reordering these tabs, or adding another tabbed block above this one, shifts
 the numbering and silently breaks those links. -->
 
@@ -126,7 +126,9 @@ the numbering and silently breaks those links. -->
 
     Create an `.env.demo` file in the `quickstart-cli` directory, with a single line `SEED_HEX=` followed by your random seed value from the previous command.
 
-    Every `last-will` command below derives its keys from this one seed, so you don't need to manage three separate seeds to play all three roles yourself. In a real deployment, these would be three unrelated seeds held on different devices.
+    Every `last-will` command below derives its keys from this one seed, so you don't need to manage three separate seeds to play both roles yourself. In a real deployment, these would be three unrelated seeds held on different devices.
+
+    Keep `.env.demo` unchanged until you've finished the quickstart. If the seed changes, the keys change with it, and the commands can't spend the contract you funded.
 
     ### 3. Compile the last-will contract
 
@@ -166,11 +168,13 @@ the numbering and silently breaks those links. -->
 
     ### 4. Fund the contract on Liquid testnet
 
+    Replace `<CONTRACT_ADDRESS>` with the contract address from your Step 3 output:
+
     ```bash
-    cargo run last-will fund-from-faucet --address tex1p6df7ur00f9hc3k3y2g9ls6tl963sg59vm3pe9urytupxkhlpyrestuh6nm
+    cargo run last-will fund-from-faucet --address <CONTRACT_ADDRESS>
     ```
 
-    **(Substitute the address from your own Step 3 output.)** This funds the contract with 100000 sats of test Liquid bitcoin (tLBTC), and prints the funding transaction's ID; you'll need it for the next step. Wait for it to confirm (check [the Explorer](https://blockstream.info/liquidtestnet/)) before continuing.
+    This funds the contract with 100000 sats of test Liquid bitcoin (tLBTC), and prints the funding transaction's ID; you'll need it for the next step. Wait for it to confirm (check [the Explorer](https://blockstream.info/liquidtestnet/)) before continuing.
 
     ### 5. Check in with the hot key
 
@@ -185,7 +189,7 @@ the numbering and silently breaks those links. -->
     ??? note "What's happening here?"
         Leave off `--broadcast` and the command prints the finalized raw transaction hex instead of submitting it.
 
-    Wait for this transaction to confirm too, and note the block [height](../glossary.md#height) it confirms at (visible on [the Explorer](https://blockstream.info/liquidtestnet/)): call it `HOT_CONFIRM_HEIGHT`. The inheritor's timelock is satisfied starting at block `HOT_CONFIRM_HEIGHT + 3` (or whatever `--min-distance-blocks` you used).
+    Wait for this transaction to confirm too, and note the block [height](../glossary.md#height) it confirms at (visible on [the Explorer](https://blockstream.info/liquidtestnet/)): call it `HOT_CONFIRM_HEIGHT`. The inheritor's timelock is satisfied starting at block `HOT_CONFIRM_HEIGHT + 3` (or whatever `--min-distance-blocks` you used). If you changed `--min-distance-blocks` in Step 3, pass the same value to every later `last-will` command, since a different value compiles a different contract.
 
     ### 6. Try to inherit early (should fail)
 
@@ -203,7 +207,7 @@ the numbering and silently breaks those links. -->
 
     This is the same split explained on the [Timelocks](../documentation/timelocks.md#timelock-enforcement-mechanisms) page: Simplicity checks "does this transaction's declared `sequence` satisfy my rule?"; blockchain consensus separately checks "have enough blocks actually passed to accept this `sequence`?" Both conditions must be satisfied.
 
-    ### 7. Wait, then inherit for real
+    ### 7. Wait, then claim as the inheritor
 
     Wait until the chain tip reaches `HOT_CONFIRM_HEIGHT + 3` (watch [the Explorer](https://blockstream.info/liquidtestnet/), or poll it the way the [bash/CLI tab](#__tabbed_1_2) above does). At a block a minute on Liquid testnet, this should take about three minutes.
 
@@ -219,20 +223,8 @@ the numbering and silently breaks those links. -->
 
     This time it should succeed, printing a txid. You can view the completed transaction on [the Explorer](https://blockstream.info/liquidtestnet/).
 
-    ### Congratulations
-
-    You've walked a single contract through all three roles of a realistic covenant: funding it, proving activity to keep it alive, watching the network itself enforce a timelock the contract applied, and finally exercising the fallback path once that timelock had elapsed.
-
     ??? note "See more technical details"
         All four `last-will` subcommands support the `-v` option for verbose output, including the full compiled SimplicityHL source and [parameter](../glossary.md#parameter)/witness values.
-
-    #### Next steps
-
-    * Once you're building something real rather than following a tutorial, [Simplex](https://github.com/BlockstreamResearch/smplx) handles project scaffolding, dependencies, and test suites for larger SimplicityHL projects.
-    * Read more about how relative and absolute timelocks work, and why they can only enforce *minimum* times, in [Timelocks](../documentation/timelocks.md).
-    * Read more about state and recursive covenants in [Covenants & State Management](../documentation/state.md).
-    * Try the same story in the [bash/CLI](#__tabbed_1_2) tab above.
-    * See [more example contracts](https://github.com/BlockstreamResearch/SimplicityHL/tree/master/examples) demonstrating other SimplicityHL language features.
 
 === "bash/CLI"
 
@@ -332,7 +324,7 @@ the numbering and silently breaks those links. -->
 
     There are 100,000,000 satoshis in one tLBTC. Dividing by this quantity gives the whole number of tLBTC, with the remainder being the number of satoshis left over. `printf` joins the two with `%08d`, which pads the remainder to the eight decimal places of a tLBTC amount, so 99900 satoshis becomes `0.00099900`. These calculations are performed in whole numbers, keeping the result exact down to the individual satoshi.
 
-    Build a [PSET](../glossary.md#pset) with two [outputs](../glossary.md#output): the refreshed contract, and an explicit fee. (The presence of these two outputs is what `recursive_covenant()` checks for above; the contract will reject anything else.)
+    Build a [PSET](../glossary.md#pset) with two [outputs](../glossary.md#output): the refreshed contract, and an explicit fee. (`recursive_covenant()` above requires exactly these two outputs: output 0 must pay to the same contract, and output 1 must be a fee. The contract rejects anything else.)
 
     ```bash
     PSET=$(hal-simplicity simplicity pset create \
@@ -390,7 +382,7 @@ the numbering and silently breaks those links. -->
     VALUE=$(printf '%d.%08d' "$WHOLE" "$REMAINDER")
     ```
 
-    This time, build the PSET with a [`sequence`](../documentation/timelocks.md#creating-appropriate-transactions) value declaring a relative distance of `MIN_DISTANCE_BLOCKS`:
+    This time, build the PSET with a [`sequence`](../documentation/timelocks.md#creating-appropriate-transactions) value declaring a relative distance of `MIN_DISTANCE_BLOCKS` (`hal-simplicity` 0.2.0+):
 
     ```bash
     PSET=$(hal-simplicity simplicity pset create \
@@ -446,7 +438,7 @@ the numbering and silently breaks those links. -->
 
     At a block a minute, this should take about three minutes. Watch [the Explorer](https://blockstream.info/liquidtestnet/) if you'd rather not poll from the command line.
 
-    ### 7. Inherit for real
+    ### 7. Claim as the inheritor
 
     Once the tip has reached `TARGET_HEIGHT`, resend the *identical* transaction from Step 5:
 
@@ -456,14 +448,12 @@ the numbering and silently breaks those links. -->
 
     This time it should be accepted, and you'll get back a txid. You can view the completed transaction on [the Explorer](https://blockstream.info/liquidtestnet/).
 
-    ### Congratulations
+## Summary
 
-    You've walked a single contract through all three roles of a realistic covenant: funding it, proving activity to keep it alive, watching the network itself enforce a timelock the contract applied, and finally exercising the fallback path once that timelock had elapsed.
+You took one contract through its whole life cycle: you funded it, checked in with the hot key to keep it alive, watched the network reject an early claim by the inheritor, and then claimed the funds as the inheritor once the timelock had passed.
 
-    #### Next steps
+## Next steps
 
-    * Once you're building something real rather than following a tutorial, [Simplex](https://github.com/BlockstreamResearch/smplx) handles project scaffolding, dependencies, and test suites for larger SimplicityHL projects.
-    * Read more about how relative and absolute timelocks work, and why they can only enforce *minimum* times, in [Timelocks](../documentation/timelocks.md).
-    * Read more about state and recursive covenants in [Covenants & State Management](../documentation/state.md).
-    * Try the same story in the [Rust](#__tabbed_1_1) tab above.
-    * See [more example contracts](https://github.com/BlockstreamResearch/SimplicityHL/tree/master/examples) demonstrating other SimplicityHL language features.
+Continue with [Build a complete application from web to wallet](build-end-to-end-app.md), which connects a contract like this one to a web page and a wallet.
+
+For background on what this tutorial used, see [Timelocks](../documentation/timelocks.md), which also explains why a timelock can only enforce a *minimum* time, and [Covenants and state management](../documentation/state.md). The SimplicityHL repository has [more example contracts](https://github.com/BlockstreamResearch/SimplicityHL/tree/master/examples).

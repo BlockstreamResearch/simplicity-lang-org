@@ -4,9 +4,9 @@
 
 No, the "simplicity" refers to its foundational design and formal semantics, not its expressiveness.
 
-- [Bitcoin Script](../glossary.md#bitcoin-script) is deliberately limited; [Simplicity](../glossary.md#simplicity) is finitarily complete, meaning it can program any finite computation.
+- [Bitcoin Script](../glossary.md#bitcoin-script) is deliberately limited; [Simplicity](../glossary.md#simplicity) is finitarily complete, meaning it can program any finite computation, within consensus resource limits.
 
-- Complex off-chain (even [Turing-complete](../glossary.md#turing-complete)) computations can be verified on-chain with Simplicity.
+- Complex off-chain (even [Turing-complete](../glossary.md#turing-complete)) computations can be verified on-chain with Simplicity, given a proof or execution trace supplied in the witness.
 
 ## Is Simplicity Turing-complete like the EVM?
 
@@ -54,18 +54,18 @@ Benefits:
 
 With [Taproot](../glossary.md#taproot)'s versioned leaves, a single Taproot [output](../glossary.md#output) can include both standard Script/Miniscript leaves and a Simplicity leaf. This allows mixing policies: simple paths can remain in Script while advanced paths use Simplicity, preserving flexibility and privacy under one Taproot tree.
 
-## How do I track the value of a Simplicity contract with partial payouts when different strike prices are being matched?
+## Can a Simplicity contract make partial payouts at several strike prices?
 
-Simplicity contracts operate on UTXO-committed state. Each contract output carries forward a table of strikes together with their remaining notionals.
+Yes. Simplicity can express this kind of financial logic, although no contract on this site implements it. Here's one possible design.
 
-At every settlement event, the contract:
+The contract commits to a table of strikes and their remaining notional amounts as part of its [state](../documentation/state.md), for example as the root of a Merkle tree. At each settlement, the spending transaction:
 
-1. Reads the current reference price.
+1. supplies the current reference price in the witness, as a signed [oracle](../documentation/oracle.md) statement that the contract checks;
 
-2. Applies partial payouts to any strikes that are matched.
+2. pays out the strikes that the price matches; and
 
-3. Updates the strike table by reducing the notional amounts that have been settled.
+3. sends the remaining funds back to the contract, committed to an updated table in which the settled notional amounts are reduced.
 
-The value of the contract at any point is given by the piecewise payoff function, evaluated against the latest UTXO state. By inspecting the most recent UTXO, participants can determine both their current position and their outstanding exposure.
+Because each version of the table is committed on-chain, participants can work out their current positions and remaining exposure from the contract's latest UTXO and the table data it commits to.
 
 See also AJ Towns's [comment on flexible coin earmarks](https://bitcoinops.org/en/newsletters/2024/11/29/#flexible-coin-earmarks) in the Bitcoin Optech newsletter.
